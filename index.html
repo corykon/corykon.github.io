@@ -38,6 +38,7 @@ Date: 8/17/13
   </head>
   <body>
     <div id="maincontent">
+    <div class="portfolio-page">
 
     <!------ Header/Nav ------->
     <nav>
@@ -68,6 +69,7 @@ Date: 8/17/13
     </nav>
     <!------ End Header/Nav ------->
     
+    <main class="portfolio-stage">
     <!------ Portfolio Grid ------->
     <div id="portfolio-grid">
         <div id="mywork">
@@ -349,17 +351,30 @@ Date: 8/17/13
     <div id="portfolio-item" inert><div>
         <button type="button" class="back-to-port"><i class="icon-angle-left" aria-hidden="true"></i> Back to Home</button>
 
-        <div id="portfolio-item-content">
-            <!-- awesome placeholder text -->
-            <div id="loading">Loading<span class="uno"></span><span class="dos"></span><span class="tres"></span></div>
-            
+        <div class="project-loading" role="status" hidden>
+            <span class="project-spinner" aria-hidden="true"></span>
+            Loading project…
         </div>
+        <div id="portfolio-item-content"></div>
         <div id="port-footer">
             <button type="button" class="back-to-port"><i class="icon-angle-left" aria-hidden="true"></i> Back to Home</button>
-            <span id="back-to-top">Back to Top <i class="icon-angle-up"></i></span>
+            <button type="button" class="back-to-top">Back to Top <i class="icon-angle-up" aria-hidden="true"></i></button>
         </div>
 
     </div></div>
+
+    </main>
+    <div class="project-scroll-bar project-scroll-header" inert>
+        <button type="button" class="back-to-port"><i class="icon-angle-left" aria-hidden="true"></i> Back to Home</button>
+        <span class="project-scroll-details" aria-hidden="true">
+            <span class="project-scroll-title"></span>
+            <span class="project-scroll-meta"></span>
+        </span>
+    </div>
+    <div class="project-scroll-bar project-scroll-footer" inert>
+        <button type="button" class="back-to-top">Back to Top <i class="icon-angle-up" aria-hidden="true"></i></button>
+    </div>
+    </div>
 
     <footer>
         <div class="container">
