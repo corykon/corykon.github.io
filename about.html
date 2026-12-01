@@ -9,7 +9,7 @@ Date: 10/4/25
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="description" content="Online portfolio of web developer/designer Cory Fugate.">
     <meta name="author" content="Cory Fugate">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@ Date: 10/4/25
             <h2>Engineering & UX</h2>
             <div class="nav-links">
                 <a href="/">Projects</a>
-                <a href="about.html" class="active">About</a>
+                <a href="about.html" class="active" aria-current="page">About</a>
             </div>
             <ul>
                 <li class="social"><a href="http://www.linkedin.com/pub/cory-fugate/44/434/768/" target="_blank" title="Cory's Linkedin profile">
@@ -59,10 +59,13 @@ Date: 10/4/25
                     </a>
                 </li>
                 <li class="contactme" title="Send a Message">
+                    <button type="button" class="desktop-contact" aria-label="Contact Me" aria-controls="sidebar" aria-expanded="false">
                     <span class="label"><span>contact me</span></span>
-                    <span class="label hov-label"><span><i class="icon-envelope-alt icon-2x"></i></span></span>
-                </li>
+                    <span class="label hov-label"><span><i class="contact-plane" aria-hidden="true"></i></span></span>
+                </button>
+            </li>
             </ul>
+            <button type="button" class="mobile-contact" aria-controls="sidebar" aria-expanded="false">Contact</button>
         </div>
     </nav>
     <!------ End Header/Nav ------->
@@ -217,9 +220,9 @@ Date: 10/4/25
                 </a>
             </li>
             <li class="contactme" title="Send a Message">
-                <a href="#">
+                <a href="mailto:cory.fugate@gmail.com" aria-controls="sidebar" aria-expanded="false">
                     <span class="label"><span>contact me</span></span>
-                    <span class="label hov-label"><span><i class="icon-envelope-alt icon-2x"></i></span></span>
+                    <span class="label hov-label"><span><i class="icon-envelope-alt icon-2x" aria-hidden="true"></i></span></span>
                 </a>
             </li>
         </ul>
@@ -242,22 +245,21 @@ Date: 10/4/25
 </div>
 
     <!------ Sidebar ------->
-      <div id="sidebar">
-          <div class="close">x</div>
+      <div id="sidebar" role="dialog" aria-modal="true" aria-labelledby="contact-title" inert>
+          <button type="button" class="close" aria-label="Close contact drawer">x</button>
 
           <div id="contact-form">
-              <h3><i class="icon-envelope-alt icon-3x"></i>Contact Me</h3>
+              <h3 id="contact-title"><i class="contact-plane" aria-hidden="true"></i>Contact</h3>
               <form id="contact-form">
                   <input type="hidden" name="time" id="current-time">
-                  <script>
-                      document.getElementById('current-time').value = new Date().toLocaleString();
-                  </script>
-                  <label>Your Email</label>
-                  <input id="contact-email" type="email" name="email">
-                  <label>Message</label>
-                  <textarea id="contact-message" name="message"></textarea>
+                  <label for="contact-email">Your Email</label>
+                  <input id="contact-email" type="email" name="email" autocomplete="email" required>
+                  <label for="contact-message">Message</label>
+                  <textarea id="contact-message" name="message" required></textarea>
                   <button class="action-btn disabled" type="submit">Send Message <i class="icon-angle-right"></i></button>
+                  <p class="contact-error" role="status"></p>
               </form>
+              <p class="contact-fallback" hidden><a href="mailto:cory.fugate@gmail.com">Email me directly</a></p>
           </div>
           <div id="contact-links">
               <ol>
