@@ -17,9 +17,12 @@ $(function(){
 
    // The slide owns scroll restoration for both hash navigation and browser Back.
    window.history.scrollRestoration = 'manual';
+   window.addEventListener('popstate', function() {
+       if (activeProject && !projectCards[window.location.hash]) navigateBackHome(false);
+   });
    window.addEventListener('hashchange', navigateOnHashChange);
    navigateOnHashChange();
-   if (!activeProject && document.referrer) {
+   if (document.getElementById('mywork') && !activeProject && document.referrer) {
        var previousPage = new URL(document.referrer);
        var aboutPage = new URL('about.html', window.location.href);
        if (previousPage.origin === aboutPage.origin && previousPage.pathname === aboutPage.pathname &&
@@ -30,14 +33,17 @@ $(function(){
            });
        }
    }
-   $('.back-to-port').click(function() { window.location.hash = ''; });
-   $('h1').click(function() {
-       if (activeProject) window.location.hash = '';
+   $('.back-to-port, .nav-links a.active, h1').click(function(event) {
+       if (!activeProject || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+       event.preventDefault();
+       window.history.pushState(null, '', window.location.pathname + window.location.search);
+       navigateBackHome(true);
    });
 
    window.addEventListener('scroll', updateProjectScrollControls, {passive: true});
    window.addEventListener('resize', updateProjectScrollControls);
-   new ResizeObserver(updateProjectScrollControls).observe(document.getElementById('portfolio-item'));
+   var portfolioItem = document.getElementById('portfolio-item');
+   if (portfolioItem) new ResizeObserver(updateProjectScrollControls).observe(portfolioItem);
    $('.back-to-top').click(function() {
        $('#portfolio-item .back-to-port')[0].focus({preventScroll: true});
        window.scrollTo({
@@ -46,70 +52,7 @@ $(function(){
        });
    });
 
-   /***Nav Sidebar Slider ***/
-   $('li.contactme').click(function(){
-       $('#maincontent').addClass('slide-to-reveal-sb');
-   });
-
-   $('nav ul').click(function(){
-       if($(window).width() <= 650){
-           $('#maincontent').addClass('slide-to-reveal-sb');
-       }
-   });
-
-   $('nav ul:before').click(function(){
-       $('#maincontent').addClass('slide-to-reveal-sb');
-   });
-
-   $('#maincontent').click(function(){
-       if($(this).css("right")>="275px"){
-            $(this).removeClass('slide-to-reveal-sb');
-       }
-   });
-
-   $('#sidebar .close').click(function(){
-        $('#maincontent').removeClass('slide-to-reveal-sb');
-   })
-
-   //***if the screen size changes, check to see if we need to change footer functionality
-   $(window).resize(function(){
-        checkFooterContactLink();
-    });
-
-
-   /***Email Form Functionality***/
-    (function() {
-        emailjs.init({
-            publicKey: "KXAlwMWC4rYKeDTOl",
-        });
-    })();
-
-   //enable/disable send button
-   $('form input').keyup(validateEmailForm);
-   $('form textarea').keyup(validateEmailForm);
-
-   //send the email if everything checks out
-   document.getElementById('contact-form').addEventListener('submit', function(event) {
-        event.preventDefault();
-        if($('.action-btn').hasClass('disabled')){
-            return; //button is disabled, so do nothing
-        }
-
-        if(isValidEmail($('#contact-email').val()) && $('#contact-message').val() !== ''){
-            //send the email via POST
-            emailjs.sendForm('service_7idwwxe', 'template_acsd3kf', this)
-                .then(() => {
-                    console.log('SUCCESS!');
-                    emailSent();
-                }, (error) => {
-                    console.log('FAILED...', error);
-                });
-
-        //not a valid email or message, so complain
-        } else {
-            alert('Either that is an invalid email address, or your trying to sending me an empty message. Try again?');
-        }
-   });
+   initializeContactDrawer();
 
    // Shared animation function for both hover and click events
    function startSkateboardAnimation(singleCycle) {
@@ -187,46 +130,86 @@ $(function(){
        startSkateboardAnimation(true);
    });
 
-   validateEmailForm();
-   checkFooterContactLink();
-
-   //unhide the sidebar after intital load to avoid flicker
-   setTimeout(function(){$('#sidebar').css('opacity', 1);}, 1000);
 });
 
 
-//Email form- disable the send button if inputs aren't valid
-function validateEmailForm(){
-    if(isValidEmail($('#contact-email').val()) && $('#contact-message').val() !== ''){
-       $('#sidebar .action-btn').removeClass('disabled');
-    }else{
-       $('#sidebar .action-btn').addClass('disabled');
+function initializeContactDrawer() {
+    const drawer = document.getElementById('sidebar');
+    const main = document.getElementById('maincontent');
+    const close = drawer.querySelector('.close');
+    const form = document.getElementById('contact-form');
+    const error = form.querySelector('.contact-error');
+    const fallback = drawer.querySelector('.contact-fallback');
+    const send = form.querySelector('button[type="submit"]');
+    let opener;
+
+    function closeDrawer() {
+        drawer.inert = true;
+        main.inert = false;
+        main.classList.remove('slide-to-reveal-sb');
+        opener.setAttribute('aria-expanded', 'false');
+        const visibleTrigger = opener.getClientRects().length ? opener :
+            Array.from(main.querySelectorAll('nav [aria-controls="sidebar"]'))
+                .find(button => button.getClientRects().length);
+        visibleTrigger?.focus({preventScroll: true});
+        opener = null;
     }
-}
 
-//Making sure the email has a chance at being legit
-function isValidEmail(address){
-    var atpos=address.indexOf("@");
-    var dotpos=address.lastIndexOf(".");
-    if (atpos<1 || dotpos<atpos+2 || dotpos+2>=address.length){
-        return false;
-    }else{
-        return true;
+    $('[aria-controls="sidebar"]').click(function(event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        event.stopPropagation();
+        opener = this;
+        opener.setAttribute('aria-expanded', 'true');
+        main.classList.add('slide-to-reveal-sb');
+        drawer.inert = false;
+        close.focus({preventScroll: true});
+        main.inert = true;
+    });
+    close.addEventListener('click', closeDrawer);
+    document.addEventListener('click', event => {
+        if (opener && !drawer.contains(event.target)) closeDrawer();
+    });
+    document.addEventListener('keydown', event => {
+        if (opener && event.key === 'Escape') {
+            event.preventDefault();
+            closeDrawer();
+        }
+    });
+
+    const emailClient = window.emailjs;
+    if (!emailClient) {
+        form.hidden = true;
+        fallback.hidden = false;
+        return;
     }
-}
+    emailClient.init({publicKey: 'KXAlwMWC4rYKeDTOl'});
 
-//If the screen width is less than 650px, than the contact me link should be a
-//"mailto" link, otherwise, it should open the sidebar contact form.
-function checkFooterContactLink(){
-    var footerContactLink = $('footer li.contactme');
-
-    if($(window).width() <= 650){
-        footerContactLink.children('a').attr('href', 'mailto:cory.fugate@gmail.com');
-        footerContactLink.off('click');
-    }else{
-        footerContactLink.children('a').attr('href', '#');
-        footerContactLink.on('click', function(){$('#maincontent').addClass('slide-to-reveal-sb');});
-    } 
+    function updateSendButton() {
+        send.classList.toggle('disabled', !form.checkValidity());
+    }
+    form.addEventListener('input', updateSendButton);
+    updateSendButton();
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (send.disabled) return;
+        send.disabled = true;
+        error.textContent = '';
+        fallback.hidden = true;
+        try {
+            form.elements.time.value = new Date().toLocaleString();
+            await emailClient.sendForm('service_7idwwxe', 'template_acsd3kf', form);
+            form.reset();
+            updateSendButton();
+            if (opener) closeDrawer();
+            alert('Email sent. Thanks!');
+        } catch {
+            error.textContent = 'Message could not be sent. Try again or email me directly.';
+            fallback.hidden = false;
+        } finally {
+            send.disabled = false;
+        }
+    });
 }
 
 function navigateOnHashChange(){
@@ -234,7 +217,7 @@ function navigateOnHashChange(){
     if (card) {
         navigateToWorkItem(card);
     } else if (activeProject) {
-        navigateBackHome();
+        navigateBackHome(true);
     }
 }
 
@@ -288,7 +271,9 @@ function navigateToWorkItem(card){
         });
 }
 
-function navigateBackHome(){
+function navigateBackHome(animate){
+    var page = document.querySelector('.portfolio-page');
+    if (!animate) page.classList.add('skip-portfolio-transition');
     if (projectRequest) projectRequest.abort();
     var card = activeProject;
     activeProject = null;
@@ -296,9 +281,14 @@ function navigateBackHome(){
     var project = $('#portfolio-item');
     project.removeClass('show-item').attr('inert', '');
     $('#portfolio-grid').css('top', '').removeClass('show-item').removeAttr('inert');
-    scrollDuringSlide(gridScrollY, projectScrollY);
+    scrollDuringSlide(gridScrollY, projectScrollY, animate);
     updateProjectScrollControls();
-    project.css('top', window.scrollY - projectScrollY);
+    project.css('top', animate ? window.scrollY - projectScrollY : '');
+    if (!animate) {
+        // Apply the destination layout before re-enabling transitions.
+        page.getBoundingClientRect();
+        page.classList.remove('skip-portfolio-transition');
+    }
     card.focus({preventScroll: true});
     if (document.activeElement === card) {
         card.classList.add('restored-focus');
@@ -323,13 +313,13 @@ function updateProjectScrollControls() {
     });
 }
 
-function scrollDuringSlide(targetY, previousY) {
+function scrollDuringSlide(targetY, previousY, animate = true) {
     var nav = document.querySelector('.portfolio-page > nav');
     window.scrollTo(0, targetY);
     navFades.forEach(function(animation) { animation.cancel(); });
     navFades = [];
+    if (!animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var after = nav.getBoundingClientRect();
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     var wasVisible = after.bottom + window.scrollY - previousY > 0;
     var isVisible = after.bottom > 0;
@@ -354,16 +344,6 @@ function scrollDuringSlide(targetY, previousY) {
             {opacity: Number(isVisible)}
         ], timing)
     ];
-}
-
-function emailSent(){
-   $('#maincontent').removeClass('slide-to-reveal-sb');
-   $('form input').val('');
-   $('form textarea').val('');
-   validateEmailForm();
-   $('#loading').hide();
-   
-   alert('Email sent. Thanks!');
 }
 
 // Initialize image carousels for dynamically loaded content
