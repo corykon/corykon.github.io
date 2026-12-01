@@ -108,7 +108,6 @@ nav{
 }
 
 .nav-links a.active::after,
-.nav-links a:hover::after,
 .nav-links a:focus-visible::after {
     opacity: 1;
     transform: scaleX(1);
@@ -131,9 +130,6 @@ h1 img {
     width: 35px;
 }
 
-h1:hover{
-   cursor: pointer;
-}
 
 h1 .letterA{letter-spacing: -3px;}
 h1 .letterG{letter-spacing: 1px;}
@@ -187,9 +183,6 @@ ul li .label.hov-label{
     background-color: #053046;
 }
 
-ul li.social:hover .label {top: -100%;}
-ul li.contactme:hover .hov-label{left: 0%;}
-ul li.contactme:hover .label:first-child{left: 100%;}
 
 
 ul li a i{
@@ -454,15 +447,20 @@ ul li.contactme .hov-label span{position:relative; top: 4px;}
     }
 
     #mywork .work-item:hover h3 { color: #0076a3; }
+
+    #mywork .work-item:focus-visible h3 { color: #0076a3; }
+    .work-item:focus-visible .project-image::after { transform: translateY(0); }
+    #mywork .work-item:focus-visible .project-cta,
+    .work-item:focus-visible .project-meta {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
 }
 
-#mywork .work-item:focus-visible h3 { color: #0076a3; }
-.work-item:focus-visible .project-image::after { transform: translateY(0); }
-#mywork .work-item:focus-visible .project-cta,
-.work-item:focus-visible .project-meta {
-    opacity: 1;
-    transform: none;
-    transition: none;
+@media (hover: none) {
+    .work-item { -webkit-tap-highlight-color: transparent; }
+    a, button, nav ul, nav .contactme { touch-action: manipulation; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -503,7 +501,6 @@ ul li.contactme .hov-label span{position:relative; top: 4px;}
     position: relative;
 }
 
-.action-btn:hover i{left: 12px;}
 
 /**** About Me Page ****/
 .about-me-page h2, .about-me-page h3 {
@@ -552,10 +549,6 @@ ul li.contactme .hov-label span{position:relative; top: 4px;}
     transition: all 0.2s;
 }
 
-.about-me-page a:hover {
-    color: #e6822b;
-    border-bottom: 3px dotted #e6822b;
-}
 
 .work-container {
     display: flex;
@@ -748,10 +741,6 @@ ul li.contactme .hov-label span{position:relative; top: 4px;}
     border-bottom: 3px dotted #fff;
 }
 
-.life-background a:hover {
-    color: #e6822b;
-    border-bottom: 3px dotted #e6822b;
-}
 
 ul.photo-container {
   display: flex;
@@ -854,13 +843,7 @@ ul.photo-container img {
     font-size: 14px;
 }
 
-#portfolio-item a:hover i{
-    left: 12px;
-}
 
-#portfolio-item a:hover {
-    background-color: #21825b;
-}
 
 #portfolio-item a i{
     position: relative;
@@ -954,7 +937,6 @@ ul.photo-container img {
     transition: color .2s ease;
 }
 
-.project-scroll-bar button:hover,
 .project-scroll-bar button:focus-visible {
     color: #001927;
 }
@@ -962,15 +944,9 @@ ul.photo-container img {
 #port-footer .back-to-top{float:right;position: relative; top: 2px;}
 .back-to-top { transition: color .35s; }
 .back-to-top i{left:0px;}
-.back-to-top:hover {color: rgb(0, 118, 163)}
-.back-to-top:hover i{left:0px;}
 
-.back-to-port:hover, .back-to-top:hover{
-    cursor:pointer;
-}
 .back-to-port i{position:relative;transition: right .35s; right: 0px; margin-right: 2px;}
 
-.back-to-port:hover i{right: 12px;}
 
 #portfolio-item .intro{
     float: left;
@@ -1129,9 +1105,6 @@ footer .archive-msg {
     opacity: 0.5;
 }
 
-.sub-footer a:hover {
-    opacity: 1;
-}
 
 .signature-container {
     position: absolute;
@@ -1279,7 +1252,7 @@ textarea{
     font-family: 'Raleway';
 }
 
-#sidebar .action-btn:not(.disabled):hover, #sidebar .action-btn:not(.disabled):focus {
+#sidebar .action-btn:not(.disabled):focus {
     box-shadow: 0px 0px 8px #fff;
 }
 
@@ -1292,8 +1265,6 @@ textarea{
 }
 
 #sidebar .action-btn i {font-size: 18px; top:1px;}
-#sidebar .action-btn:hover i {left: 18px; cursor: pointer;}
-#sidebar .action-btn.disabled:hover i {left: 2px;cursor: defalut;}
 
 #sidebar .close{
     text-align: center;
@@ -1310,7 +1281,6 @@ textarea{
     transition: opacity .5s;
     -webkit-transition: opacity .5s;
 }
-#sidebar .close:hover{opacity: .7;cursor:pointer;}
 #sidebar #contact-form{display:block;}
 #sidebar #contact-links{display:none;}
 #sidebar #contact-links ol{list-style:none;font-size:18px;margin-top:25px;}
@@ -1329,10 +1299,8 @@ textarea{
 #portfolio-item-content .sources-section { margin-bottom: 75px; }
 #portfolio-item-content .sources-section ul { margin: 5px 30px; }
 #portfolio-item-content .sources-section li a { font-size: 13px; display: inline; background-color: none; height: auto; width: auto; padding: 0; background-color: transparent; color: #0076a3;}
-#portfolio-item-content .sources-section li a:hover { text-decoration: underline; }
 
 #portfolio-item a.simple-link, a.simple-link { display: inline; background-color: none; height: auto; font-weight: 500; width: auto; text-decoration: none; padding: 0; background-color: transparent; color: #0076a3;}
-#portfolio-item a.simple-link:hover, a.simple-link:hover { text-decoration: underline; background-color: none; }
 
 /**** Image Carousel ****/
 .image-carousel {
@@ -1388,10 +1356,6 @@ textarea{
     padding: 44px 24px;
 }
 
-.carousel-btn:hover {
-    background: rgba(255, 255, 255, 1);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
 
 .carousel-btn:disabled {
     opacity: 0.5;
@@ -1594,9 +1558,6 @@ textarea{
         transition: all 0.1s;
     }
 
-    nav ul:hover{background-color: #053046; transition: all 0.3s;}
-    nav ul:hover:before{border-color: #fff;}
-    nav ul:hover:after{border-color: #fff;}
     
     #sidebar #contact-form{display:none;}
     #sidebar #contact-links{display:block;}
@@ -2193,6 +2154,10 @@ a .icon-rotate-90:before,a .icon-rotate-180:before,a .icon-rotate-270:before,a .
     text-align: center;
 }
 
+.firefly-phone-preview figcaption span {
+    text-wrap: balance;
+}
+
 .firefly-phone-demo {
     display: block;
     border: 0;
@@ -2291,4 +2256,119 @@ a .icon-rotate-90:before,a .icon-rotate-180:before,a .icon-rotate-270:before,a .
 
 .cashmere-update p {
     margin: 0;
+}
+
+@media (hover: hover) {
+    h1:hover{
+       cursor: pointer;
+    }
+
+    ul li.social:hover .label {top: -100%;}
+
+    ul li.contactme:hover .hov-label{left: 0%;}
+
+    ul li.contactme:hover .label:first-child{left: 100%;}
+
+    .action-btn:hover i{left: 12px;}
+
+    .about-me-page a:hover {
+        color: #e6822b;
+        border-bottom: 3px dotted #e6822b;
+    }
+
+    .life-background a:hover {
+        color: #e6822b;
+        border-bottom: 3px dotted #e6822b;
+    }
+
+    #portfolio-item a:hover i{
+        left: 12px;
+    }
+
+    #portfolio-item a:hover {
+        background-color: #21825b;
+    }
+
+    .back-to-top:hover {color: rgb(0, 118, 163)}
+
+    .back-to-top:hover i{left:0px;}
+
+    .back-to-port:hover, .back-to-top:hover{
+        cursor:pointer;
+    }
+
+    .back-to-port:hover i{right: 12px;}
+
+    .sub-footer a:hover {
+        opacity: 1;
+    }
+
+    #sidebar .action-btn:hover i {left: 18px; cursor: pointer;}
+
+    #sidebar .action-btn.disabled:hover i {left: 2px;cursor: defalut;}
+
+    #sidebar .close:hover{opacity: .7;cursor:pointer;}
+
+    #portfolio-item-content .sources-section li a:hover { text-decoration: underline; }
+
+    #portfolio-item a.simple-link:hover, a.simple-link:hover { text-decoration: underline; background-color: none; }
+
+    .carousel-btn:hover {
+        background: rgba(255, 255, 255, 1);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+
+    .nav-links a:hover::after { opacity: 1; transform: scaleX(1); }
+
+    .project-scroll-bar button:hover { color: #001927; }
+
+    #sidebar .action-btn:not(.disabled):hover { box-shadow: 0px 0px 8px #fff; }
+}
+
+@media (hover: hover) and (max-width: 650px) {
+    nav ul:hover { background-color: #053046; transition: all 0.3s; }
+
+    nav ul:hover:before, nav ul:hover:after { border-color: #fff; }
+}
+
+@media (hover: none) {
+    ul li.social:active .label {top: -100%;}
+
+    ul li.contactme:active .hov-label { left: 0; }
+
+    ul li.contactme:active .label:first-child{left: 100%;}
+
+    .action-btn:active i{left: 12px;}
+
+    #portfolio-item a:active i{
+        left: 12px;
+    }
+
+    #portfolio-item a:active {
+        background-color: #21825b;
+    }
+
+    .back-to-top:active {color: rgb(0, 118, 163)}
+
+    .back-to-top:active i{left:0px;}
+
+    .back-to-port:active, .back-to-top:active{
+        cursor:pointer;
+    }
+
+    .back-to-port:active i{right: 12px;}
+
+    #sidebar .action-btn:active i {left: 18px; cursor: pointer;}
+
+    #sidebar .action-btn.disabled:active i {left: 2px;cursor: defalut;}
+
+    .carousel-btn:active {
+        background: rgba(255, 255, 255, 1);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .nav-links a:active::after { opacity: 1; transform: scaleX(1); }
+
+    .project-scroll-bar button:active { color: #001927; }
 }
