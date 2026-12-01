@@ -6,6 +6,8 @@
 var projectCards = Object.create(null);
 var activeProject = null;
 var projectRequest = null;
+var gridScrollY = 0;
+var navFades = [];
 
 $('.work-item').each(function() {
     projectCards[this.hash] = this;
@@ -13,19 +15,36 @@ $('.work-item').each(function() {
 
 $(function(){
 
+   // The slide owns scroll restoration for both hash navigation and browser Back.
+   window.history.scrollRestoration = 'manual';
    window.addEventListener('hashchange', navigateOnHashChange);
    navigateOnHashChange();
+   if (!activeProject && document.referrer) {
+       var previousPage = new URL(document.referrer);
+       var aboutPage = new URL('about.html', window.location.href);
+       if (previousPage.origin === aboutPage.origin && previousPage.pathname === aboutPage.pathname &&
+           !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+           document.getElementById('mywork').animate([{opacity: 0}, {opacity: 1}], {
+               duration: 320,
+               easing: 'ease-out'
+           });
+       }
+   }
    $('.back-to-port').click(function() { window.location.hash = ''; });
    $('h1').click(function() {
        if (activeProject) window.location.hash = '';
    });
 
-   //*** animate scroll to top
-    $('#back-to-top').click(function(){
-        $("html, body").animate({ scrollTop: 0 }, 600);
-        return false;
-    });
-
+   window.addEventListener('scroll', updateProjectScrollControls, {passive: true});
+   window.addEventListener('resize', updateProjectScrollControls);
+   new ResizeObserver(updateProjectScrollControls).observe(document.getElementById('portfolio-item'));
+   $('.back-to-top').click(function() {
+       $('#portfolio-item .back-to-port')[0].focus({preventScroll: true});
+       window.scrollTo({
+           top: 0,
+           behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+       });
+   });
 
    /***Nav Sidebar Slider ***/
    $('li.contactme').click(function(){
@@ -55,7 +74,6 @@ $(function(){
    //***if the screen size changes, check to see if we need to change footer functionality
    $(window).resize(function(){
         checkFooterContactLink();
-        keepFooterAtBottom();
     });
 
 
@@ -171,7 +189,6 @@ $(function(){
 
    validateEmailForm();
    checkFooterContactLink();
-   keepFooterAtBottom();
 
    //unhide the sidebar after intital load to avoid flicker
    setTimeout(function(){$('#sidebar').css('opacity', 1);}, 1000);
@@ -212,14 +229,6 @@ function checkFooterContactLink(){
     } 
 }
 
-function keepFooterAtBottom(){
-  if(window.location.hash === ''){
-    var navHeight = $('nav').height();
-    var footerHeight = $('footer').height();
-    $('#portfolio-grid').css('min-height', window.innerHeight - navHeight - footerHeight - 15);
-  }
-}
-
 function navigateOnHashChange(){
     var card = projectCards[window.location.hash];
     if (card) {
@@ -233,26 +242,49 @@ function navigateToWorkItem(card){
     var workItem = card.getAttribute('data-workitem');
     var projectMeta = $(card).find('.project-meta > span').get()
         .map(function(part) { return part.textContent.trim() + '.'; }).join(' ');
+    var stickyTitle = $('.project-scroll-title').text($(card).find('h3').text().trim());
+    $('.project-scroll-meta').text(projectMeta);
     var content = $('#portfolio-item-content');
+    var project = $('#portfolio-item');
+    var loading = project.find('.project-loading');
 
     if (projectRequest) projectRequest.abort();
+    var leavingGrid = !activeProject;
+    var previousY = window.scrollY;
+    if (leavingGrid) gridScrollY = previousY;
     activeProject = card;
-    $('#portfolio-grid').addClass('show-item').attr('inert', '');
-    $('#portfolio-item').addClass('show-item').removeAttr('inert');
+    var grid = $('#portfolio-grid');
+    grid.addClass('show-item').attr('inert', '');
+    project.css('top', '');
+    content.empty().attr('aria-busy', 'true');
+    project.addClass('show-item is-loading').removeAttr('inert');
+    loading.prop('hidden', false);
     $('.back-to-port')[0].focus({preventScroll: true});
-    window.scrollTo(0, 0);
+    scrollDuringSlide(0, previousY);
+    // Position the departing panel at the same visual offset after changing scroll.
+    if (leavingGrid) grid.css('top', window.scrollY - gridScrollY);
+    updateProjectScrollControls();
 
-    content.text('Loading…');
     projectRequest = $.get('port-items/' + workItem + '.html')
         .done(function(markup) {
             if (projectCards[window.location.hash] !== card) return;
             content.html(markup).find('.item-detail').text(projectMeta);
+            var heading = content.find('h2').first().clone();
+            heading.find('.item-detail').remove();
+            var title = heading.text().trim();
+            if (title) stickyTitle.text(title);
             initializeCarousels();
         })
         .fail(function(_, status) {
             if (status !== 'abort' && projectCards[window.location.hash] === card) {
                 content.text('This project could not be loaded. Go back and try again.');
             }
+        })
+        .always(function() {
+            if (projectCards[window.location.hash] !== card) return;
+            project.removeClass('is-loading');
+            loading.prop('hidden', true);
+            content.removeAttr('aria-busy');
         });
 }
 
@@ -260,9 +292,68 @@ function navigateBackHome(){
     if (projectRequest) projectRequest.abort();
     var card = activeProject;
     activeProject = null;
-    $('#portfolio-item').removeClass('show-item').attr('inert', '');
-    $('#portfolio-grid').removeClass('show-item').removeAttr('inert');
-    card.focus();
+    var projectScrollY = window.scrollY;
+    var project = $('#portfolio-item');
+    project.removeClass('show-item').attr('inert', '');
+    $('#portfolio-grid').css('top', '').removeClass('show-item').removeAttr('inert');
+    scrollDuringSlide(gridScrollY, projectScrollY);
+    updateProjectScrollControls();
+    project.css('top', window.scrollY - projectScrollY);
+    card.focus({preventScroll: true});
+    if (document.activeElement === card) {
+        card.classList.add('restored-focus');
+        card.addEventListener('blur', function() {
+            card.classList.remove('restored-focus');
+        }, {once: true});
+    }
+}
+
+function updateProjectScrollControls() {
+    var scrolled = Boolean(activeProject) && window.scrollY > 100;
+    $('.project-scroll-bar').each(function() {
+        var selector = this.classList.contains('project-scroll-header') ? '.back-to-port' : '.back-to-top';
+        var visible = scrolled && !Array.from(document.querySelectorAll('#portfolio-item ' + selector))
+            .some(function(button) {
+                if (!button.getClientRects().length) return false;
+                var bounds = button.getBoundingClientRect();
+                return bounds.bottom > 0 && bounds.top < window.innerHeight;
+            });
+        this.classList.toggle('is-visible', visible);
+        this.inert = !visible;
+    });
+}
+
+function scrollDuringSlide(targetY, previousY) {
+    var nav = document.querySelector('.portfolio-page > nav');
+    window.scrollTo(0, targetY);
+    navFades.forEach(function(animation) { animation.cancel(); });
+    navFades = [];
+    var after = nav.getBoundingClientRect();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var wasVisible = after.bottom + window.scrollY - previousY > 0;
+    var isVisible = after.bottom > 0;
+    if (wasVisible === isVisible) return;
+
+    // Keep the departing navbar in its old viewport position while it fades.
+    var offset = isVisible ? 0 : window.scrollY - previousY;
+    var styles = getComputedStyle(nav);
+    var transform = 'translateY(' + offset + 'px)';
+    var timing = {
+        duration: parseFloat(styles.getPropertyValue('--portfolio-slide-duration')),
+        easing: styles.getPropertyValue('--portfolio-slide-easing').trim()
+    };
+    var background = styles.backgroundColor;
+    navFades = [
+        nav.animate([
+            {backgroundColor: wasVisible ? background : 'transparent', transform: transform},
+            {backgroundColor: isVisible ? background : 'transparent', transform: transform}
+        ], timing),
+        nav.firstElementChild.animate([
+            {opacity: Number(wasVisible)},
+            {opacity: Number(isVisible)}
+        ], timing)
+    ];
 }
 
 function emailSent(){
