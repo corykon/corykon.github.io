@@ -12,9 +12,6 @@ $('.work-item').each(function(){
 
 $(function(){
 
-   //***init the portfolio filtering
-   $('#mywork').mixitup({targetSelector: '.work-item'});
-
    //****init portfolio item buttons
    // On mobile devices, implement two-tap navigation: first tap reveals details, second tap navigates
    // On desktop, single click navigates immediately
@@ -275,9 +272,16 @@ function navigateOnItemClick(el){
 }
 
 function navigateToWorkItem(workItem){
+   var projectMeta = $('#mywork [data-workitem]').filter(function() {
+       return $(this).attr('data-workitem') === workItem;
+   }).find('.project-meta').text().trim();
+
    $('#portfolio-grid').addClass('show-item');
    $('#portfolio-item').addClass('show-item');
    $('#portfolio-item-content').load( "port-items/" + workItem + ".html", function() {
+       if (projectMeta) {
+           $(this).find('.item-detail').text(projectMeta);
+       }
        // Initialize carousels after content is loaded
        initializeCarousels();
    });

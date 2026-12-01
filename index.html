@@ -12,10 +12,9 @@ Date: 8/17/13
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&amp;family=Raleway:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" type="text/css" href="resources/css/style.css">
     <script src="js/jquery.js"></script>
-    <script src="js/jquery.mixitup.min.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
     <!-- favicon stuff -->
@@ -71,210 +70,249 @@ Date: 8/17/13
     
     <!------ Portfolio Grid ------->
     <div id="portfolio-grid">
-        <div class="work-filter container">
-            <ul>
-                <li class="filter active" data-filter="dev-work design-work">All</li>
-                <li class="filter" data-filter="dev-work">Dev</li>
-                <li class="filter" data-filter="design-work">Design</li>
-            </ul>
-        </div>
-
         <div id="mywork">
-            <div class="work-item dev-work design-work" data-workitem="cashmere">
+            <div class="work-item" data-workitem="cashmere">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Cashmere</h3>
-                    <p>Component Library & Style Guide. 2017-2026.</p>
+                    <p>A comprehensive enterprise design system</p>
+                    <p class="project-meta">Design System. 2017–2026.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item dev-work design-work" data-workitem="quickwin">
-                <div class="thumb"></div>
+            <div class="work-item" data-workitem="games">
+                <div class="thumb games-art"></div>
                 <div class="overlay"></div>
                 <div class="description">
-                    <h3>UX: Quick Wins</h3>
-                    <p>Slides. 2021.</p>
+                    <h3>Squirtle Wordle &amp; AOG</h3>
+                    <p>Two games I built for my kids.</p>
+                    <p class="project-meta">Game Dev. 2026.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item dev-work design-work" data-workitem="perf">
-                <div class="thumb"></div>
+            <div class="work-item" data-workitem="firefly">
+                <div class="thumb firefly-art" aria-hidden="true">
+                    <span class="firefly-wordmark"><span></span>Firefly</span>
+                    <span class="firefly-lights">
+                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    </span>
+                </div>
                 <div class="overlay"></div>
                 <div class="description">
-                    <h3>UX: Performance</h3>
-                    <p>Slides. 2021.</p>
+                    <h3>Firefly</h3>
+                    <p>A visual feed for family plans.</p>
+                    <p class="project-meta">React PWA. 2026.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item dev-work design-work" data-workitem="pb">
+            <div class="work-item" data-workitem="pb">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Population Builder</h3>
-                    <p>Dev & UX. 2017-2026.</p>
+                    <p>Build healthcare queries with drag and drop.</p>
+                    <p class="project-meta">Lead Front-End &amp; UX. 2017–2026.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item dev-work design-work" data-workitem="ignite">
+            <div class="work-item" data-workitem="ignite">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Ignite Platform</h3>
-                    <p>Dev & UX. 2022-2026.</p>
+                    <p>A suite of healthcare analytics applications</p>
+                    <p class="project-meta">Lead Front-End &amp; UX. 2022–2026.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item design-work" data-workitem="daylear">
+            <div class="work-item" data-workitem="daylear">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Daylear</h3>
-                    <p>Household Management App. 2025.</p>
+                    <p>Meal planning and everyday tools for families.</p>
+                    <p class="project-meta">Product Design. 2025.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item design-work" data-workitem="cloud">
+            <div class="work-item" data-workitem="perf">
+                <div class="thumb"></div>
+                <div class="overlay"></div>
+                <div class="description">
+                    <h3>UX: Performance</h3>
+                    <p>How speed shapes the user experience.</p>
+                    <p class="project-meta">UX Presentation. 2021.</p>
+                </div>
+                <div class="action-btn">See more <i class="icon-angle-right"></i></div>
+            </div>
+            <div class="work-item" data-workitem="cloud">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Cloud Kitchens</h3>
-                    <p>Slides. 2019.</p>
+                    <p>A look at delivery-only restaurant kitchens.</p>
+                    <p class="project-meta">MBA presentation. 2019.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item dev-work" data-workitem="sk8">
+            <div class="work-item" data-workitem="sk8">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Street Skate</h3>
-                    <p>DOS Game. 2003.</p>
+                    <p>A skateboarding game for DOS.</p>
+                    <p class="project-meta">Game Dev. 2003.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item dev-work" data-workitem="wd">
+            <div class="work-item" data-workitem="wd">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>The Walking Dead: Zombiefied</h3>
-                    <p>Web Dev. Parallax. 2013.</p>
+                    <p>An interactive look behind the AMC show.</p>
+                    <p class="project-meta">Web Dev &amp; Parallax. 2013.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item design-work" data-workitem="photobook">
+            <div class="work-item" data-workitem="photobook">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Digital Imaging Photobook</h3>
-                    <p>Photography & Design. 2011.</p>
+                    <p>A collection of my favorite class photographs.</p>
+                    <p class="project-meta">Photography &amp; Design. 2011.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item design-work" data-workitem="safewise">
+            <div class="work-item" data-workitem="safewise">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Safewise</h3>
-                    <p>Design & Branding. 2013.</p>
+                    <p>A site for comparing home security systems.</p>
+                    <p class="project-meta">Design &amp; Branding. 2013.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item dev-work design-work" data-workitem="usability5">
+            <div class="work-item" data-workitem="quickwin">
+                <div class="thumb"></div>
+                <div class="overlay"></div>
+                <div class="description">
+                    <h3>UX: Quick Wins</h3>
+                    <p>A collection of small UX changes w/ outsized impact</p>
+                    <p class="project-meta">UX Presentation. 2021.</p>
+                </div>
+                <div class="action-btn">See more <i class="icon-angle-right"></i></div>
+            </div>
+            <div class="work-item" data-workitem="usability5">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>UX: 5 Points of Usability</h3>
-                    <p>Slides. 2024</p>
+                    <p>5 principles for more useful AND usable products</p>
+                    <p class="project-meta">UX Presentation. 2024.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item dev-work" data-workitem="missionary">
+            <div class="work-item" data-workitem="missionary">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Church Missionary Apps</h3>
-                    <p>Web & iOS Dev. 2013-2016.</p>
+                    <p>Web and mobile tools for missionaries.</p>
+                    <p class="project-meta">Web &amp; iOS Dev. 2013–2016.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item dev-work" data-workitem="lebron">
+            <div class="work-item" data-workitem="lebron">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
-                    <h3>NBA Stat Faceoff - Data Dashboard</h3>
-                    <p>Dev & Design. 2011.</p>
+                    <h3>NBA Stat Faceoff</h3>
+                    <p>Compare NBA player stats side by side.</p>
+                    <p class="project-meta">Dev &amp; Data Visualization. 2011.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item dev-work design-work" data-workitem="disaster">
+            <div class="work-item" data-workitem="disaster">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Disaster Prep</h3>
-                    <p>Dev & Design. 2013.</p>
+                    <p>An interactive guide to preparing for natural disasters.</p>
+                    <p class="project-meta">Dev &amp; Design. 2013.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item dev-work design-work" data-workitem="opdrop">
+            <div class="work-item" data-workitem="opdrop">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Opdrop</h3>
-                    <p>Dev & Design. 2012.</p>
+                    <p>A forum for weighing the pros and cons.</p>
+                    <p class="project-meta">Front-End Dev &amp; UX. 2012.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item design-work" data-workitem="miscweb">
+            <div class="work-item" data-workitem="miscweb">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Miscellaneous Web Design</h3>
-                    <p>Design.</p>
+                    <p>Infographics and marketing designs for the web.</p>
+                    <p class="project-meta">Web Design. 2012–2013.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item design-work" data-workitem="miscprint">
+            <div class="work-item" data-workitem="miscprint">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Miscellaneous Print Design</h3>
-                    <p>Design.</p>
+                    <p>Flyers and other printed advertising materials.</p>
+                    <p class="project-meta">Print Design.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item design-work" data-workitem="mtn">
+            <div class="work-item" data-workitem="mtn">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Mountain Wall Art</h3>
-                    <p>Typography & Design. 2018.</p>
+                    <p>A typographic poster for a sibling.</p>
+                    <p class="project-meta">Typography Wall Art. 2018.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-            <div class="work-item design-work" data-workitem="robbed">
+            <div class="work-item" data-workitem="robbed">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>You Just Got Robbed</h3>
-                    <p>Web Dev & Design. 2013.</p>
+                    <p>An interactive guide to preventing home burglary.</p>
+                    <p class="project-meta">Web Dev &amp; Design. 2013.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-             <div class="work-item design-work" data-workitem="slctemple">
+             <div class="work-item" data-workitem="slctemple">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>Salt Lake Temple Wall Art</h3>
-                    <p>Design. 2014.</p>
+                    <p>Wall art featuring the Salt Lake Temple.</p>
+                    <p class="project-meta">Wall Art. 2014.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
-             <div class="work-item design-work" data-workitem="mlbcollage">
+             <div class="work-item" data-workitem="mlbcollage">
                 <div class="thumb"></div>
                 <div class="overlay"></div>
                 <div class="description">
                     <h3>MLB Collage Wall Art</h3>
-                    <p>Design. 2014.</p>
+                    <p>A wall art collage celebrating baseball.</p>
+                    <p class="project-meta">Wall Art. 2014.</p>
                 </div>
                 <div class="action-btn">See more <i class="icon-angle-right"></i></div>
             </div>
@@ -323,7 +361,7 @@ Date: 8/17/13
             <div class="skateboard"></div>
             <div class="signature"></div>
         </div>
-        <p><span class="ut-outline"></span>Made by hand in UT, USA. &copy;<span id="year"></span>.
+        <p><span class="ut-outline"></span>Made in UT, USA. &copy;<span id="year"></span>.
         </p>
         <script>
             document.getElementById('year').textContent = new Date().getFullYear();
