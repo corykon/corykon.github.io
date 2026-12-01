@@ -3,48 +3,22 @@
     Date: 8/17/13
 */
 
-//Create array of valid work items to navigate to
-var existingWorkItem = [],
-    navOnHashChange = true;
-$('.work-item').each(function(){
-    existingWorkItem['#' + $(this).attr('data-workitem')] = true;
+var projectCards = Object.create(null);
+var activeProject = null;
+var projectRequest = null;
+
+$('.work-item').each(function() {
+    projectCards[this.hash] = this;
 });
 
 $(function(){
 
-   //****init portfolio item buttons
-   // On mobile devices, implement two-tap navigation: first tap reveals details, second tap navigates
-   // On desktop, single click navigates immediately
-   if(jQuery.browser.mobile) {
-       $('.work-item').click(function(e){
-           if(!$(this).hasClass('revealed')) {
-               e.preventDefault();
-               $('.work-item').removeClass('revealed'); // Reset all other items
-               $(this).addClass('revealed'); // Show this item's details
-           } else {
-               // Second tap - proceed with navigation
-               navigateOnItemClick(this);
-           }
-       });
-       
-       // Reset revealed states when clicking outside portfolio items
-       $(document).click(function(e) {
-           if (!$(e.target).closest('.work-item').length) {
-               $('.work-item').removeClass('revealed');
-           }
-       });
-   } else {
-       // Desktop behavior - single click to navigate
-       $('.work-item').click(function(){
-           navigateOnItemClick(this);
-       });
-   }
-
-   //****init the hashchange event listener so that the back button works
-   window.onhashchange = navigateOnHashChange;
-
-   //****init links back to grid link
-   $('#back-to-port, h1').click(function(){navigateBackHome()});
+   window.addEventListener('hashchange', navigateOnHashChange);
+   navigateOnHashChange();
+   $('.back-to-port').click(function() { window.location.hash = ''; });
+   $('h1').click(function() {
+       if (activeProject) window.location.hash = '';
+   });
 
    //*** animate scroll to top
     $('#back-to-top').click(function(){
@@ -199,10 +173,6 @@ $(function(){
    checkFooterContactLink();
    keepFooterAtBottom();
 
-   //if on load the url has a hash in it (if they bookmarked or linked to a specific
-   //portfolio item), then navigate there immediately.
-   navigateOnHashChange();
-
    //unhide the sidebar after intital load to avoid flicker
    setTimeout(function(){$('#sidebar').css('opacity', 1);}, 1000);
 });
@@ -250,53 +220,49 @@ function keepFooterAtBottom(){
   }
 }
 
-//If the hash changes, get to navigating (sadly only works on modern browsers)
 function navigateOnHashChange(){
-    var hash = window.location.hash;
-
-    if(navOnHashChange){
-        if (hash===''){
-            navigateBackHome();
-        }else if(existingWorkItem[hash]){
-            navigateToWorkItem(hash.replace('#', ''));
-        }
-    }else{
-        navOnHashChange = true;
+    var card = projectCards[window.location.hash];
+    if (card) {
+        navigateToWorkItem(card);
+    } else if (activeProject) {
+        navigateBackHome();
     }
 }
 
-function navigateOnItemClick(el){
-    var workItem = $(el).attr('data-workitem') || $(el).parent().attr('data-workitem');
-    navOnHashChange = false; //if we're navigating via a click, dont try to nav again when hash changes'
-    navigateToWorkItem(workItem);
-}
+function navigateToWorkItem(card){
+    var workItem = card.getAttribute('data-workitem');
+    var projectMeta = $(card).find('.project-meta > span').get()
+        .map(function(part) { return part.textContent.trim() + '.'; }).join(' ');
+    var content = $('#portfolio-item-content');
 
-function navigateToWorkItem(workItem){
-   var projectMeta = $('#mywork [data-workitem]').filter(function() {
-       return $(this).attr('data-workitem') === workItem;
-   }).find('.project-meta').text().trim();
+    if (projectRequest) projectRequest.abort();
+    activeProject = card;
+    $('#portfolio-grid').addClass('show-item').attr('inert', '');
+    $('#portfolio-item').addClass('show-item').removeAttr('inert');
+    $('.back-to-port')[0].focus({preventScroll: true});
+    window.scrollTo(0, 0);
 
-   $('#portfolio-grid').addClass('show-item');
-   $('#portfolio-item').addClass('show-item');
-   $('#portfolio-item-content').load( "port-items/" + workItem + ".html", function() {
-       if (projectMeta) {
-           $(this).find('.item-detail').text(projectMeta);
-       }
-       // Initialize carousels after content is loaded
-       initializeCarousels();
-   });
-
-   window.location.hash = workItem;
-   $("html, body").animate({ scrollTop: 0 }, 600);
+    content.text('Loading…');
+    projectRequest = $.get('port-items/' + workItem + '.html')
+        .done(function(markup) {
+            if (projectCards[window.location.hash] !== card) return;
+            content.html(markup).find('.item-detail').text(projectMeta);
+            initializeCarousels();
+        })
+        .fail(function(_, status) {
+            if (status !== 'abort' && projectCards[window.location.hash] === card) {
+                content.text('This project could not be loaded. Go back and try again.');
+            }
+        });
 }
 
 function navigateBackHome(){
-    $('#portfolio-grid').removeClass('show-item');
-    $('#portfolio-item').removeClass('show-item');
-    setTimeout(function(){$('#portfolio-item-content').load( "port-items/placeholder.html" );}, 500);
-
-    window.location.hash = ''
-    $("html, body").animate({ scrollTop: 0 }, 600);
+    if (projectRequest) projectRequest.abort();
+    var card = activeProject;
+    activeProject = null;
+    $('#portfolio-item').removeClass('show-item').attr('inert', '');
+    $('#portfolio-grid').removeClass('show-item').removeAttr('inert');
+    card.focus();
 }
 
 function emailSent(){

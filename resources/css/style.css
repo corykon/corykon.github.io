@@ -245,105 +245,172 @@ ul li.contactme .hov-label span{position:relative; top: 4px;}
 
 
 /**** Portfolio Grid Items ****/
-#mywork{
-    clear: left;
-    padding: 30px 15px 0;
+#mywork {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px;
+    box-sizing: border-box;
+    padding: 30px 15px;
     max-width: 1440px;
     width: 90%;
-    margin:auto;
+    margin: auto;
 }
 
-#mywork > div{
-    background-color: #FFF;
-    float: left;
-    width: calc(33.333333% - 30px);
-    margin: 0 15px 30px 15px;
-    height: 264px;
-    position: relative;
-    overflow: hidden;
-    -webkit-box-sizing: border-box;
-    -moz-box-sizing: border-box;
-    box-sizing: border-box;
-}
-
-#mywork > div div.thumb{
-    width: 100%;
-    height: 100%;
-    transition: transform 1s;
-    transition-delay: unset;
-    display:block;
-    top: 0;
-    filter: progid:DXImageTransform.Microsoft.AlphaImageLoader(src='.myBackground.jpg', sizingMethod='scale');
-    -ms-filter: "progid:DXImageTransform.Microsoft.AlphaImageLoader(src='myBackground.jpg', sizingMethod='scale')";
-}
-
-#mywork > div div.thumb:hover {
-    transition-delay: 0.3s;
-}
-
-#mywork > div[data-workitem=missionary] div.thumb{background: url('../images/thumbs/missionary-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=photobook] div.thumb{background: url('../images/thumbs/photobook-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=opdrop] div.thumb{background: url('../images/thumbs/opdrop-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=lebron] div.thumb{background: url('../images/thumbs/lebron-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=safewise] div.thumb{background: url('../images/thumbs/safewise-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=usability5] div.thumb{background: url('../images/thumbs/usability-thumb-purple.png') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=miscprint] div.thumb{background: url('../images/thumbs/misc-print-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=robbed] div.thumb{background: url('../images/thumbs/robbed-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=miscweb] div.thumb{background: url('../images/thumbs/misc-web-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=wd] div.thumb{background: url('../images/thumbs/wd-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=disaster] div.thumb{background: url('../images/thumbs/disaster-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=mlbcollage] div.thumb{background: url('../images/thumbs/mlbcollage-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=slctemple] div.thumb{background: url('../images/thumbs/slctemple-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=cashmere] div.thumb{background: url('../images/thumbs/cashmere-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=daylear] div.thumb{background: url('../images/thumbs/daylear-thumb.png') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=pb] div.thumb {
-    background: linear-gradient(rgb(21 84 154 / 26%), rgb(21 84 154 / 26%)),
-        url('../images/thumbs/pb-thumb.png') center / cover no-repeat;
-}
-#mywork > div[data-workitem=mtn] div.thumb{background: url('../images/thumbs/mtn-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=cloud] div.thumb{background: url('../images/thumbs/cloud-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=sk8] div.thumb{background: url('../images/thumbs/streetsk8-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=perf] div.thumb{background: url('../images/thumbs/slides-perf-thumb.jpg') no-repeat center center; background-size: cover;}
-#mywork > div[data-workitem=quickwin] div.thumb{background: url('../images/thumbs/ux-quick-wins-terracotta.jpg') no-repeat center center; background-size: cover;}
-
-#mywork > div .overlay{
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    display:block;
-    top: 100%;
-    transition: top .5s;
-    background-color: rgba(0, 118, 163, 0.8);
-}
-
-
-#mywork > div .description{
-    position: absolute;
+#mywork > .work-item {
     display: block;
-    top: -100%;
-    transition: top .5s;
-    color: #FFF;
-    padding: 25px;
+    min-width: 0;
+    color: #053046;
+    text-decoration: none;
 }
 
-#mywork > div h3{
-    font-weight: 300;
-    font-size: 20px;
-    text-transform: uppercase;
-    line-height: 1.2;
+.project-image {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: 264px;
 }
 
-#mywork > div p{
-    font-weight: 200;
+.project-image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background-color: rgba(0, 118, 163, .8);
+    transform: translateY(100%);
+    transition: transform .5s ease;
+}
+
+#mywork .project-image .thumb {
+    width: 100%;
+    height: 100%;
+    transition: transform 1s ease;
+}
+
+#mywork > .work-item[data-workitem=missionary] div.thumb{background: url('../images/thumbs/missionary-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=photobook] div.thumb{background: url('../images/thumbs/photobook-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=opdrop] div.thumb{background: url('../images/thumbs/opdrop-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=lebron] div.thumb{background: url('../images/thumbs/lebron-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=safewise] div.thumb{background: url('../images/thumbs/safewise-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=usability5] div.thumb{background: url('../images/thumbs/usability-thumb-purple.png') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=miscprint] div.thumb{background: url('../images/thumbs/misc-print-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=robbed] div.thumb{background: url('../images/thumbs/robbed-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=miscweb] div.thumb{background: url('../images/thumbs/misc-web-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=wd] div.thumb{background: url('../images/thumbs/wd-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=disaster] div.thumb{background: url('../images/thumbs/disaster-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=mlbcollage] div.thumb{background: url('../images/thumbs/mlbcollage-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=slctemple] div.thumb{background: url('../images/thumbs/slctemple-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=cashmere] div.thumb{background: url('../images/thumbs/cashmere-warm-gray-thumb.png') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=daylear] div.thumb{background: url('../images/thumbs/daylear-thumb.png') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=pb] div.thumb {
+    background: url('../images/thumbs/pb-blue-thumb.png') center / cover no-repeat;
+}
+#mywork > .work-item[data-workitem=mtn] div.thumb{background: url('../images/thumbs/mtn-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=cloud] div.thumb{background: url('../images/thumbs/cloud-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=sk8] div.thumb{background: url('../images/thumbs/streetsk8-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=perf] div.thumb{background: url('../images/thumbs/slides-perf-thumb.jpg') no-repeat center center; background-size: cover;}
+#mywork > .work-item[data-workitem=quickwin] div.thumb{background: url('../images/thumbs/ux-quick-wins-terracotta.jpg') no-repeat center center; background-size: cover;}
+
+#mywork .description {
+    padding: 12px 2px 0;
+}
+
+#mywork h3 {
+    font-weight: 550;
+    font-size: 18px;
+    line-height: 1.3;
+    transition: color .2s ease;
+}
+
+#mywork .description p {
+    color: #304650;
     font-size: 14px;
-    margin-top: 10px;
+    line-height: 1.45;
+    margin: 4px 0 0;
 }
 
-#mywork > div .project-meta {
-    color: rgb(255 255 255 / 60%);
-    font-size: 12px;
-    font-weight: 400;
+.project-meta {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    right: 25px;
+    z-index: 3;
+    color: #fff;
+    pointer-events: none;
+    font-size: 16px;
+    font-weight: 200;
+    line-height: 1.3;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(calc(-100% - 25px));
+    transition: transform .5s ease, opacity .5s ease;
+}
+
+.project-meta .project-year {
+    display: block;
     margin-top: 4px;
+    font-size: 13px;
+}
+
+#mywork .project-cta {
+    position: absolute;
+    bottom: 25px;
+    left: 25px;
+    z-index: 3;
+    transform: translateX(calc(-100% - 25px));
+    transition: transform .35s ease;
+}
+
+.work-item:focus-visible {
+    outline: 2px solid #0076a3;
+    outline-offset: 5px;
+}
+
+@media (hover: hover) {
+    .work-item:hover .project-image::after { transform: translateY(0); }
+
+    #mywork .work-item:hover .project-image .thumb {
+        transform: scale(1.07);
+        transition-delay: .3s;
+    }
+
+    #mywork .work-item:hover .project-cta {
+        transform: translateX(0);
+    }
+
+    .work-item:hover .project-meta {
+        opacity: 1;
+        transform: translateY(0);
+        transition-delay: .12s;
+    }
+
+    #mywork .work-item:hover h3 { color: #0076a3; }
+}
+
+#mywork .work-item:focus-visible h3 { color: #0076a3; }
+.work-item:focus-visible .project-image::after { transform: translateY(0); }
+#mywork .work-item:focus-visible .project-cta,
+.work-item:focus-visible .project-meta {
+    opacity: 1;
+    transform: none;
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .project-image::after,
+    #mywork h3,
+    #mywork .project-cta,
+    #mywork .project-cta i,
+    #mywork .project-meta { transition: none; }
+
+    #mywork .work-item:hover .project-image .thumb,
+    #mywork .project-image .thumb {
+        transform: none;
+        transition: none;
+    }
+
+    #portfolio-grid,
+    #portfolio-item { transition: none; }
 }
 
 .action-btn{
@@ -356,14 +423,6 @@ ul li.contactme .hov-label span{position:relative; top: 4px;}
     color: #053046;
 }
 
-#mywork > div .action-btn{
-    bottom: 25px;
-    left: -200px;
-    transition: left .35s;
-
-    position: absolute;
-}
-
 .action-btn i{
     font-size: 16px;
     left: 2px;
@@ -372,18 +431,6 @@ ul li.contactme .hov-label span{position:relative; top: 4px;}
 }
 
 .action-btn:hover i{left: 12px;}
-
-#mywork > div:hover{cursor: pointer;}
-#mywork > div:hover .overlay{top: 0%;}
-#mywork > div:hover .description{top: 0%;}
-#mywork > div:hover .action-btn{left: 25px;}
-#mywork > div:hover .thumb{transform: scale(1.2)}
-
-/* Mobile revealed state - mimics hover for two-tap navigation */
-#mywork > div.revealed .overlay{top: 0%;}
-#mywork > div.revealed .description{top: 0%;}
-#mywork > div.revealed .action-btn{left: 25px;}
-#mywork > div.revealed .thumb{transform: scale(1.2)}
 
 /**** About Me Page ****/
 .about-me-page h2, .about-me-page h3 {
@@ -753,7 +800,14 @@ ul.photo-container img {
     top: -30px;
 }
 
-#back-to-port, #back-to-top{
+.back-to-port {
+    background: none;
+    border: 0;
+    font: inherit;
+    padding: 0;
+}
+
+.back-to-port, #back-to-top{
     text-transform: uppercase;
     color: #a0a0a0;
     font-size: 14px;
@@ -765,12 +819,12 @@ ul.photo-container img {
 #back-to-top:hover {color: rgb(0, 118, 163)}
 #back-to-top:hover i{left:0px;}
 
-#back-to-port:hover, #back-to-top:hover{
+.back-to-port:hover, #back-to-top:hover{
     cursor:pointer;
 }
-#back-to-port i{position:relative;transition: right .35s; right: 0px;}
+.back-to-port i{position:relative;transition: right .35s; right: 0px;}
 
-#back-to-port:hover i{right: 12px;}
+.back-to-port:hover i{right: 12px;}
 
 #portfolio-item .intro{
     float: left;
@@ -1301,11 +1355,11 @@ textarea{
 
 /**** Responsiveness ****/
 @media screen and (max-width: 1440px) {
-    #mywork > div {height: 240px;}
+    .project-image {height: 240px;}
 }
 
 @media screen and (max-width: 1260px) {
-    #mywork > div {height: 210px;}
+    .project-image {height: 210px;}
 }
 
 @media screen and (max-width: 1044px) {
@@ -1317,7 +1371,8 @@ textarea{
 
 @media screen and (max-width: 900px) {
     .container.content{margin-top:15px;}
-    #mywork > div {width: calc(50% - 30px); height: 200px;}
+    #mywork {grid-template-columns: repeat(2, minmax(0, 1fr));}
+    .project-image {height: 200px;}
     h1{ margin: 15px 20px 0 0;}
     .nav-links {top: 68px; right: auto; border-right: none; height: 32px; }
     nav ul {top: 25px;}
@@ -1408,7 +1463,7 @@ textarea{
 }
 
 @media screen and (max-width: 500px) {
-    #mywork > div {width: calc(100% - 30px); height: 200px;}
+    #mywork {grid-template-columns: minmax(0, 1fr);}
 }
 
 @media screen and (max-width: 450px) {
@@ -1853,7 +1908,7 @@ a .icon-rotate-90:before,a .icon-rotate-180:before,a .icon-rotate-270:before,a .
 }
 
 .firefly-art,
-#mywork > div div.firefly-art {
+#mywork > .work-item div.firefly-art {
     position: relative;
     display: grid;
     place-items: center;
