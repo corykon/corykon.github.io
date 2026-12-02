@@ -143,7 +143,17 @@ nav .nav-social-github {
     mask: url('../images/contact-plane.svg') center / contain no-repeat;
 }
 
-.desktop-contact .contact-plane { font-size: 24px; }
+ul li.contactme .desktop-contact .hov-label,
+footer ul li.contactme .hov-label {
+    display: grid;
+    place-items: center;
+}
+
+.desktop-contact .contact-plane,
+footer ul li.contactme .contact-plane {
+    display: block;
+    font-size: 22px;
+}
 
 #sidebar h3 .contact-plane {
     display: inline-block;
@@ -329,7 +339,6 @@ ul li.contactme .label{
 ul li.contactme .hov-label{position:absolute;left:-100%}
 
 ul li.contactme .label span{position:relative; top: 9px;}
-ul li.contactme .hov-label span{position:relative; top: 4px;}
 /**** end Header Styles ****/
 
 
@@ -845,14 +854,33 @@ ul li.contactme .hov-label span{position:relative; top: 4px;}
     }
 }
 
+.experience-date-separator {
+    display: none;
+    font-size: 1.2em;
+    font-weight: 600;
+    line-height: 0;
+}
+
+.experience-dates {
+    display: block;
+}
+
 @media (max-width: 700px) {
     .experience-item {
         grid-template-columns: 40px minmax(0, 1fr);
-        gap: 5px 12px;
+        gap: 4px 12px;
+    }
+
+    .experience-item > .experience-mark {
+        align-self: center;
     }
 
     .experience-description {
         grid-column: 2;
+    }
+    .experience-date-separator,
+    .experience-dates {
+        display: inline;
     }
 }
 
@@ -873,7 +901,6 @@ ul li.contactme .hov-label span{position:relative; top: 4px;}
     margin-top: 2px;
 }
 
-.experience-dates,
 .education-year {
     color: #626d75;
 }
@@ -1203,10 +1230,11 @@ ul.photo-container img {
 
 /**** Footer specifc styles ****/
 footer {
+    position: relative;
     clear: left;
     background-color: #053046;
     color: rgb(255,255,255);
-    height: 125px;
+    height: 132px;
 }
 
 footer p{font-size: 12px;margin-top:40px;float:left;width: 50%;}
@@ -1262,16 +1290,24 @@ footer .archive-msg {
 .sub-footer {
     position: absolute;
     bottom: 0;
-    height: 25px;
+    height: 32px;
     width: 100%;
     background-color: #052534;
+}
+
+.sub-footer .container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    height: 100%;
+    gap: 22px;
 }
 
 .sub-footer a {
     color: #fff;
     text-decoration: none;
     font-size: 12px;
-    opacity: 0.5;
+    opacity: 0.47;
 }
 
 
@@ -1293,10 +1329,8 @@ footer .archive-msg {
     left: 2px;
     width: 38px;
     height: 38px;
-    background-image: url(../images/kickflip/kf1.png);
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
+    flex-shrink: 0;
+    object-fit: contain;
 }
 
 .signature {
@@ -1315,7 +1349,7 @@ footer .archive-msg {
     right:0;
     background: #f7f7f7 url('../images/noisybg.png');
     box-shadow: 1px 0px 1px #555;
-    transition: right .5s;
+    transition: right 220ms;
     transition-timing-function: ease-out;
     -webkit-transition-timing-function: ease-out;
     max-width:100%;
@@ -1335,7 +1369,7 @@ footer .archive-msg {
     height: 100%;
     background-color: #053046;
     color: #fff;
-    transition: visibility 0s linear .5s;
+    transition: visibility 0s linear 220ms;
 }
 
 #sidebar:not([inert]) {
@@ -1343,7 +1377,10 @@ footer .archive-msg {
     transition-delay: 0s;
 }
 
-#maincontent.slide-to-reveal-sb{right: 410px;}
+#maincontent.slide-to-reveal-sb {
+    right: 410px;
+    transition-duration: 260ms;
+}
 #maincontent.slide-to-reveal-sb:before{opacity: 0.3;
 position: absolute;
 width: 100%;
@@ -1683,7 +1720,7 @@ textarea{
 @media screen and (max-width: 750px) {
     footer ul{display: block; width: 160px; margin: auto; position: static; padding-top: 40px; text-align: center;}
     footer p{width: 95%; margin-top: 10px; text-align: center;}
-    footer{height:300px;}
+    footer{height:307px;}
     footer .container {
         display: flex;
         align-items: center;
@@ -1694,7 +1731,6 @@ textarea{
         margin-left: 0;
     }
     footer ul li.contactme{display:none;}
-    .sub-footer a { margin-top: 4px; }
     #sidebar h3 {
         font-size: 21px;
     }
@@ -1778,22 +1814,29 @@ textarea{
     #sidebar #contact-links{display:block;}
     #sidebar {
         width: 275px;
-        transition-delay: 220ms;
     }
 
     #maincontent {
         overflow: clip;
-        transition-duration: 220ms;
     }
 
     #maincontent.slide-to-reveal-sb {
         right: 275px;
-        transition-duration: 260ms;
     }
 
     #portfolio-item #logos {height: auto;width: auto;}
     #portfolio-item #logos img{width: auto;float: none; margin:0 auto 15px !important;}
     /*remove contact form from sidebar, just have social stuff and a "mailto" link */
+}
+
+/* Keep Safari's document scroll offset stable across mobile history entries.
+   The page content still scrolls as one surface, including its header and footer. */
+@media (max-width: 650px) and (pointer: coarse) {
+    #maincontent {
+        height: 100dvh;
+        overflow: hidden auto;
+        overflow-anchor: none;
+    }
 }
 
 @media screen and (max-width: 500px) {
@@ -2586,4 +2629,43 @@ a .icon-rotate-90:before,a .icon-rotate-180:before,a .icon-rotate-270:before,a .
     .nav-links a:active::after { opacity: 1; transform: scaleX(1); }
 
     .project-scroll-bar button:active { color: #001927; }
+}
+
+.signature-container {
+    border: 0;
+    padding: 0;
+    font: inherit;
+    background: none;
+    color: inherit;
+}
+
+.signature-container:focus-visible {
+    outline: 2px solid #ffbd66;
+    outline-offset: 3px;
+}
+
+.kickflip-effect {
+    position: absolute;
+    top: 42%;
+    left: 20px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.kickflip-spark {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #ffbd66;
+    animation: kickflip-spark .48s ease-out both;
+}
+
+.kickflip-spark:nth-child(odd) {
+    background: #fff;
+}
+
+@keyframes kickflip-spark {
+    from { opacity: 1; }
+    to { opacity: 0; transform: translate(var(--spark-x), var(--spark-y)) scale(.3); }
 }
