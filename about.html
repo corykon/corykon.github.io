@@ -13,7 +13,7 @@ Date: 10/4/25
     <script>
         // Preserve the shared header on normal taps, leaving history gestures to the browser.
         window.addEventListener('pageswap', function(event) {
-            if (event.viewTransition && (event.activation?.navigationType !== 'push' || window.scrollY > 1)) {
+            if (event.viewTransition && (event.activation?.navigationType !== 'push' || (window.scrollY || document.getElementById('maincontent').scrollTop) > 1)) {
                 event.viewTransition.skipTransition();
             }
         });
@@ -24,7 +24,7 @@ Date: 10/4/25
         });
     </script>
     <link rel="preload" href="resources/font/raleway/raleway-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" type="text/css" href="resources/css/style.css?v=mobile-nav-16">
+    <link rel="stylesheet" type="text/css" href="resources/css/style.css?v=mobile-nav-31">
     <script src="js/jquery.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     
@@ -73,7 +73,7 @@ Date: 10/4/25
                 <li class="contactme" title="Send a Message">
                     <button type="button" class="desktop-contact" aria-label="Contact Me" aria-controls="sidebar" aria-expanded="false">
                     <span class="label"><span>contact me</span></span>
-                    <span class="label hov-label"><span><i class="contact-plane" aria-hidden="true"></i></span></span>
+                    <span class="label hov-label"><i class="contact-plane" aria-hidden="true"></i></span>
                 </button>
             </li>
             </ul>
@@ -103,8 +103,7 @@ Date: 10/4/25
                     <img class="experience-mark experience-mark--health" src="resources/images/ignite/triflame.svg" alt="" width="40" height="40">
                     <div class="experience-details">
                         <div class="experience-title">Principal Software Engineer</div>
-                        <div class="experience-company">Health Catalyst</div>
-                        <div class="experience-dates">Feb 2026 – Present</div>
+                        <div class="experience-company">Health Catalyst<span class="experience-date-separator"> · </span><span class="experience-dates">Feb 2026 – Present</span></div>
                     </div>
                     <p class="experience-description">Lead design and frontend engineering for next-generation React apps. Built a shared React and Angular design system and established spec-driven workflows for coding agents.</p>
                 </div>
@@ -112,8 +111,7 @@ Date: 10/4/25
                     <img class="experience-mark experience-mark--health" src="resources/images/ignite/triflame.svg" alt="" width="40" height="40">
                     <div class="experience-details">
                         <div class="experience-title">Director of User Experience</div>
-                        <div class="experience-company">Health Catalyst</div>
-                        <div class="experience-dates">Aug 2021 – Feb 2026</div>
+                        <div class="experience-company">Health Catalyst<span class="experience-date-separator"> · </span><span class="experience-dates">Aug 2021 – Feb 2026</span></div>
                     </div>
                     <p class="experience-description">Led UX and frontend engineering across the platform. Maintained Cashmere, set frontend standards, and mentored engineers while shipping production code.</p>
                 </div>
@@ -121,8 +119,7 @@ Date: 10/4/25
                     <img class="experience-mark experience-mark--health" src="resources/images/ignite/triflame.svg" alt="" width="40" height="40">
                     <div class="experience-details">
                         <div class="experience-title">Senior Software Engineer</div>
-                        <div class="experience-company">Health Catalyst</div>
-                        <div class="experience-dates">May 2016 – Aug 2021</div>
+                        <div class="experience-company">Health Catalyst<span class="experience-date-separator"> · </span><span class="experience-dates">May 2016 – Aug 2021</span></div>
                     </div>
                     <p class="experience-description">Led research, design, and frontend development for Population Builder. Improved performance and loading UX. The app earned a Microsoft Health Innovation Award.</p>
                 </div>
@@ -130,8 +127,7 @@ Date: 10/4/25
                     <img class="experience-mark experience-mark--church" src="https://www.churchofjesuschrist.org/imgs/2fc43d5ac50d11ed9c00eeeeac1e68389ccf488f/full/500%2C/0/default" alt="" width="40" height="40">
                     <div class="experience-details">
                         <div class="experience-title">Software Engineer</div>
-                        <div class="experience-company">Church of Jesus Christ</div>
-                        <div class="experience-dates">Aug 2013 – May 2016</div>
+                        <div class="experience-company">Church of Jesus Christ<span class="experience-date-separator"> · </span><span class="experience-dates">Aug 2013 – May 2016</span></div>
                     </div>
                     <p class="experience-description">Built native iOS, cross-platform mobile, and responsive web interfaces for missionary applications serving 100,000+ users.</p>
                 </div>
@@ -139,8 +135,7 @@ Date: 10/4/25
                     <span class="experience-mark experience-mark--clearlink" aria-hidden="true">C</span>
                     <div class="experience-details">
                         <div class="experience-title">Web Designer</div>
-                        <div class="experience-company">Clearlink</div>
-                        <div class="experience-dates">Aug 2012 – Jul 2013</div>
+                        <div class="experience-company">Clearlink<span class="experience-date-separator"> · </span><span class="experience-dates">Aug 2012 – Jul 2013</span></div>
                     </div>
                     <p class="experience-description">Designed websites, infographics, and marketing materials. Created brands and style guides.</p>
                 </div>
@@ -148,8 +143,7 @@ Date: 10/4/25
                     <img class="experience-mark" src="https://brightspotcdn.byui.edu/dims4/default/28adaf7/2147483647/strip/true/crop/2500x2500%2B0%2B0/resize/800x800%21/quality/90/?url=https%3A%2F%2Fbyu-idaho-brightspot-production-us-east-2.s3.us-east-2.amazonaws.com%2Fc4%2F7a%2F8ad3d0424e8aaa71438693ed316d%2Fbyui-square-logos-white-on-blue.png" alt="" width="40" height="40">
                     <div class="experience-details">
                         <div class="experience-title">Web Programmer</div>
-                        <div class="experience-company">BYU-Idaho</div>
-                        <div class="experience-dates">Jan 2012 – Jul 2012</div>
+                        <div class="experience-company">BYU-Idaho<span class="experience-date-separator"> · </span><span class="experience-dates">Jan 2012 – Jul 2012</span></div>
                     </div>
                     <p class="experience-description">Built the academic advising website and designed materials for department events.</p>
                 </div>
@@ -157,8 +151,7 @@ Date: 10/4/25
                     <img class="experience-mark" src="archive/cory2011/images/domo-logo.jpg" alt="" width="40" height="40">
                     <div class="experience-details">
                         <div class="experience-title">Quality Assurance Engineer</div>
-                        <div class="experience-company">Domo Technologies</div>
-                        <div class="experience-dates">Apr 2011 – Jan 2012</div>
+                        <div class="experience-company">Domo Technologies<span class="experience-date-separator"> · </span><span class="experience-dates">Apr 2011 – Jan 2012</span></div>
                     </div>
                     <p class="experience-description">Tested software, managed an iOS build server, and won a company-wide BI dashboard design contest.</p>
                 </div>
@@ -170,14 +163,14 @@ Date: 10/4/25
                         <img class="experience-mark experience-mark--usu" src="https://www.usu.edu/brand/standards/logos/images/athletics-marks/UState.png" alt="" width="40" height="40">
                         <div>
                             <div class="education-degree">MBA</div>
-                            <div class="education-school">Utah State University, <span class="education-year">2019</span></div>
+                            <div class="education-school">Utah State University · <span class="education-year">2019</span></div>
                         </div>
                     </div>
                     <div class="education-item">
                         <img class="experience-mark" src="https://brightspotcdn.byui.edu/dims4/default/28adaf7/2147483647/strip/true/crop/2500x2500%2B0%2B0/resize/800x800%21/quality/90/?url=https%3A%2F%2Fbyu-idaho-brightspot-production-us-east-2.s3.us-east-2.amazonaws.com%2Fc4%2F7a%2F8ad3d0424e8aaa71438693ed316d%2Fbyui-square-logos-white-on-blue.png" alt="" width="40" height="40">
                         <div>
                             <div class="education-degree">Bachelor of Science in Computer Information Technology </div>
-                            <div class="education-school">BYU-Idaho, <span class="education-year">2012</span></div>
+                            <div class="education-school">BYU-Idaho · <span class="education-year">2012</span></div>
                         </div>
                     </div>
                 </section>
@@ -185,9 +178,9 @@ Date: 10/4/25
                     <h3 id="work-skills-heading">Skills</h3>
                     <dl>
                         <dt>Software Engineering</dt>
-                        <dd>TypeScript, React, Angular, HTML, CSS, Sass, Tailwind CSS · Vite, Webpack, Storybook, shadcn/ui · SPA architecture, component libraries, design system architecture, REST</dd>
+                        <dd>TypeScript · React · Angular · HTML · CSS · Sass · Tailwind CSS · Vite · Webpack · Storybook · shadcn/ui · SPA architecture · component libraries · design system architecture · REST</dd>
                         <dt>Design &amp; UX</dt>
-                        <dd>Figma, Adobe Creative Cloud · Design tokens, component design, prototyping, iconography, design-to-code · User research, usability testing</dd>
+                        <dd>Figma · Adobe Creative Cloud · Design tokens · component design · prototyping · iconography · design-to-code · User research · usability testing</dd>
                         <dt>Tooling &amp; AI</dt>
                         <dd>Multi-agent orchestration with Claude Code · Spec-driven and documentation-first workflows · MCP</dd>
                     </dl>
@@ -237,14 +230,14 @@ Date: 10/4/25
             <li class="contactme" title="Send a Message">
                 <a href="mailto:cory.fugate@gmail.com" aria-controls="sidebar" aria-expanded="false">
                     <span class="label"><span>contact me</span></span>
-                    <span class="label hov-label"><span><i class="icon-envelope-alt icon-2x" aria-hidden="true"></i></span></span>
+                    <span class="label hov-label"><i class="contact-plane" aria-hidden="true"></i></span>
                 </a>
             </li>
         </ul>
-        <div class="signature-container">
-            <div class="skateboard"></div>
-            <div class="signature"></div>
-        </div>
+        <button type="button" class="signature-container" aria-label="Do a kickflip" title="kickflip!">
+            <img class="skateboard" src="resources/images/kickflip/kf1.png" alt="" width="38" height="38">
+            <span class="signature"></span>
+        </button>
         <p><span class="ut-outline"></span>Made in UT, USA. &copy;<span id="year"></span>.</p>
         <script>
             document.getElementById('year').textContent = new Date().getFullYear();
@@ -253,6 +246,8 @@ Date: 10/4/25
         </div>
         <div class="sub-footer">
             <div class="container">
+                <a href="./">Projects</a>
+                <a href="about.html">About</a>
                 <a href="archive/">Archive</a>
             </div>
         </div>
@@ -263,7 +258,7 @@ Date: 10/4/25
       <div id="sidebar" role="dialog" aria-modal="true" aria-labelledby="contact-title" inert>
           <button type="button" class="close" aria-label="Close contact drawer">x</button>
 
-          <div id="contact-form">
+          <div>
               <h3 id="contact-title"><i class="contact-plane" aria-hidden="true"></i>Contact</h3>
               <form id="contact-form">
                   <input type="hidden" name="time" id="current-time">
@@ -288,7 +283,7 @@ Date: 10/4/25
           </div>
       </div>
       <!------ End Sidebar ------->
-  <script src="js/portfolio.js?v=portfolio-history-18"></script>
+  <script src="js/portfolio.js?v=portfolio-history-25"></script>
 
     <!-- preload and hide all of the skateboard image kf1.png - kf9.png-->
     <div style="position: fixed; bottom: -100px; left: -1000px; z-index: 0;">

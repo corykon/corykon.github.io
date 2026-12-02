@@ -10,6 +10,11 @@ var gridScrollY = 0;
 var navFades = [];
 var animateProjectReturn = false;
 var portfolioSlideTimer;
+var phoneScrollLayout = window.matchMedia('(max-width: 650px) and (pointer: coarse)');
+
+function portfolioScroller() {
+    return phoneScrollLayout.matches ? document.getElementById('maincontent') : document.scrollingElement;
+}
 
 $('.work-item').each(function() {
     projectCards[this.hash] = this;
@@ -17,7 +22,7 @@ $('.work-item').each(function() {
 
 $(function(){
 
-   // Project panels restore their own scroll position on same-document navigation.
+   // Keep native scroll restoration on the mobile grid entry for swipe-back.
    var nativeProjectNavigation = window.matchMedia('(max-width: 650px), (hover: none), (pointer: coarse)');
    window.history.scrollRestoration = nativeProjectNavigation.matches && !history.state?.portfolioFromGrid ? 'auto' : 'manual';
    window.addEventListener('popstate', navigateOnHashChange);
@@ -27,9 +32,10 @@ $(function(){
        if (event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
        event.preventDefault();
        if (activeProject === this) return;
+       window.history.replaceState({...history.state, portfolioGridY: portfolioScroller().scrollTop}, '');
+       window.history.pushState({portfolioFromGrid: true, portfolioGridY: portfolioScroller().scrollTop}, '', this.hash);
+       // This entry is the project. Its scroll position is managed by the panel.
        window.history.scrollRestoration = 'manual';
-       window.history.replaceState({...history.state, portfolioGridY: window.scrollY}, '');
-       window.history.pushState({portfolioFromGrid: true, portfolioGridY: window.scrollY}, '', this.hash);
        navigateToWorkItem(this, canSlidePortfolio());
    });
    navigateOnHashChange();
@@ -51,12 +57,13 @@ $(function(){
    });
 
    window.addEventListener('scroll', updateProjectScrollControls, {passive: true});
+   document.getElementById('maincontent').addEventListener('scroll', updateProjectScrollControls, {passive: true});
    window.addEventListener('resize', updateProjectScrollControls);
    var portfolioItem = document.getElementById('portfolio-item');
    if (portfolioItem) new ResizeObserver(updateProjectScrollControls).observe(portfolioItem);
    $(document).on('click', '.back-to-top', function() {
        $('#portfolio-item .back-to-port')[0].focus({preventScroll: true});
-       window.scrollTo({
+       portfolioScroller().scrollTo({
            top: 0,
            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
        });
@@ -64,84 +71,62 @@ $(function(){
 
    initializeContactDrawer();
 
-   // Shared animation function for both hover and click events
-   function startSkateboardAnimation(singleCycle) {
-       var skateDiv = $('.skateboard');
-       
-       // Clear any existing animation first
-       var existingTimeout = skateDiv.data('flipTimeout');
-       skateDiv.data('frame', existingTimeout ? skateDiv.data('frame') : 1);
-       if(existingTimeout) {
-           clearTimeout(existingTimeout);
-       }
-       var frame = skateDiv.data('frame');
-       var firstPass = true;
-       var isAnimating = true;
-       var shouldStopLooping = false;
-       
+   const signature = document.querySelector('.signature-container');
+   const skateboard = signature.querySelector('.skateboard');
+   const restingFrame = skateboard.getAttribute('src');
+   let flipTimeout;
+
+   function kickflip() {
+       if (!canSlidePortfolio()) return;
+       showKickflipEffect(signature);
+
+       clearTimeout(flipTimeout);
+       let frame = 1;
+
        function animateFrame() {
-           if (!isAnimating) return;
-           
-           skateDiv.css('background-image', 'url(resources/images/kickflip/kf' + frame + '.png)');
-           
-           // Check if we should stop looping (updated from element data)
-           shouldStopLooping = skateDiv.data('shouldStopLooping');
-           
-           // If we should stop looping and we're back to frame 1, stop the animation
-           if (shouldStopLooping && frame === 1 && !firstPass) {
-               return; // End the animation on frame 1
+           skateboard.src = 'resources/images/kickflip/kf' + frame + '.png';
+           if (frame === 9) {
+               flipTimeout = setTimeout(() => { skateboard.src = restingFrame; }, 100);
+               return;
            }
-           
-           // If this is a single cycle animation and we've completed one full cycle, stop
-           if (singleCycle && frame === 1 && !firstPass) {
-               return; // End the animation on frame 1 after one complete cycle
-           }
-           
-           var delay;
-           
-           // If we're on frame 1, pause before starting the next pass (only for continuous loops)
-           if (frame === 1 && !firstPass && !singleCycle) {
-               delay = 500;
-           } else if (frame === 8) {
-                delay = 60;
-           } else {
-               // Calculate progressive delay: starts at 50ms, gradually increases to 75ms over frames 2-9
-               // Formula: 50 + (25 * (frame-2) / 7) gives us a gradual increase from frame 2 to 9
-               delay = 60 + (40 * ((frame - 2) / 7));
-           }
-           firstPass = false;
+           const delay = frame === 8 ? 60 : 60 + 40 * ((frame - 2) / 7);
            frame++;
-           if(frame > 9){
-               frame = 1;
-           }
-           
-           var flipTimeout = setTimeout(animateFrame, delay);
-           skateDiv.data('flipTimeout', flipTimeout);
-           skateDiv.data('frame', frame);
+           flipTimeout = setTimeout(animateFrame, delay);
        }
-       
-       // Store the animation state on the element (reset flags for fresh start)
-       skateDiv.data('isAnimating', true);
-       skateDiv.data('shouldStopLooping', false);
-       animateFrame(); // Start the animation
+
+       animateFrame();
    }
 
-   // on hover over the .signature-container, animate the kickflip by stepping through the 9 frames in the background image
-   $('.signature-container').hover(function(){
-       startSkateboardAnimation();
-   }, function(){
-       //on mouse out, let the animation finish its current cycle and end on frame 1
-       $('.skateboard').data('shouldStopLooping', true);
-   });
+   function kickflipOnHover(event) {
+       if (event.pointerType !== 'mouse' || !canSlidePortfolio()) return;
+       kickflip();
+   }
 
-   // on click/tap on the .signature-container, trigger the skateboard animation
-   $('.signature-container').on('click touchstart', function(e){
-       e.preventDefault(); // Prevent any default behavior
-       startSkateboardAnimation(true);
-   });
+   signature.addEventListener('pointerenter', kickflipOnHover);
+   signature.addEventListener('click', kickflip);
 
 });
 
+
+function showKickflipEffect(signature) {
+    signature.querySelector('.kickflip-effect')?.remove();
+
+    const effect = document.createElement('span');
+    effect.className = 'kickflip-effect';
+    effect.setAttribute('aria-hidden', 'true');
+
+    const directions = [[-22, -9], [-16, -31], [1, -39], [17, -27], [27, -10], [23, 8]];
+    directions.forEach(([x, y]) => {
+        const spark = document.createElement('span');
+        spark.className = 'kickflip-spark';
+        spark.style.setProperty('--spark-x', x + 'px');
+        spark.style.setProperty('--spark-y', y + 'px');
+        effect.append(spark);
+    });
+
+    signature.append(effect);
+    setTimeout(() => effect.remove(), 950);
+}
 
 // Keep the phone header and drawer mounted while navigating between the two tabs.
 function initializeMobileTabs() {
@@ -176,7 +161,10 @@ function initializeMobileTabs() {
                     new ResizeObserver(updateProjectScrollControls).observe(document.querySelector('#portfolio-item'));
                 }
             }
-            if (push) history.pushState(null, '', path);
+            if (push) {
+                if (phoneScrollLayout.matches) history.replaceState({...history.state, tabScrollY: portfolioScroller().scrollTop}, '');
+                history.pushState(null, '', path);
+            }
             panels[current].forEach(node => { node.style.display = 'none'; });
             panels[tab].forEach(node => { node.style.removeProperty('display'); });
             current = tab;
@@ -189,7 +177,7 @@ function initializeMobileTabs() {
                 else link.removeAttribute('aria-current');
             });
             links[0].href = projectsPath;
-            if (push) window.scrollTo(0, 0);
+            if (push || phoneScrollLayout.matches) portfolioScroller().scrollTo(0, push ? 0 : history.state?.tabScrollY || 0);
         } catch {
             if (request === revision) location.assign(path);
         }
@@ -316,7 +304,7 @@ function navigateToWorkItem(card, animate){
 
     if (projectRequest) projectRequest.abort();
     var leavingGrid = !activeProject;
-    var previousY = window.scrollY;
+    var previousY = portfolioScroller().scrollTop;
     if (leavingGrid) gridScrollY = previousY;
     activeProject = card;
     var grid = $('#portfolio-grid');
@@ -330,7 +318,7 @@ function navigateToWorkItem(card, animate){
     }
     scrollDuringSlide(0, previousY, animate);
     // Position the departing panel at the same visual offset after changing scroll.
-    if (leavingGrid) grid.css('top', animate ? window.scrollY - gridScrollY : '');
+    if (leavingGrid) grid.css('top', animate ? portfolioScroller().scrollTop - gridScrollY : '');
     updateProjectScrollControls();
     finishPortfolioViewChange(page, animate);
 
@@ -364,13 +352,13 @@ function navigateBackHome(animate){
     if (projectRequest) projectRequest.abort();
     var card = activeProject;
     activeProject = null;
-    var projectScrollY = window.scrollY;
+    var projectScrollY = portfolioScroller().scrollTop;
     var project = $('#portfolio-item');
     project.removeClass('show-item').attr('inert', '');
     $('#portfolio-grid').css('top', '').removeClass('show-item').removeAttr('inert');
     scrollDuringSlide(gridScrollY, projectScrollY, animate);
     updateProjectScrollControls();
-    project.css('top', animate ? window.scrollY - projectScrollY : '');
+    project.css('top', animate ? portfolioScroller().scrollTop - projectScrollY : '');
     finishPortfolioViewChange(page, animate);
     restorePortfolioCardFocus(card);
 }
@@ -405,10 +393,12 @@ function finishPortfolioViewChange(page, animate) {
 }
 
 function updateProjectScrollControls() {
-    var scrolled = Boolean(activeProject) && window.scrollY > 100;
+    var scrolled = Boolean(activeProject) && portfolioScroller().scrollTop > 100;
     $('.project-scroll-bar').each(function() {
-        var selector = this.classList.contains('project-scroll-header') ? '.back-to-port' : '.back-to-top';
-        var visible = scrolled && !Array.from(document.querySelectorAll('#portfolio-item ' + selector))
+        var selector = this.classList.contains('project-scroll-header')
+            ? '#portfolio-item > div > .back-to-port'
+            : '#port-footer .back-to-top';
+        var visible = scrolled && !Array.from(document.querySelectorAll(selector))
             .some(function(button) {
                 if (!button.getClientRects().length) return false;
                 var bounds = button.getBoundingClientRect();
@@ -421,18 +411,18 @@ function updateProjectScrollControls() {
 
 function scrollDuringSlide(targetY, previousY, animate = true) {
     var nav = document.querySelector('.portfolio-page > nav');
-    if (window.scrollY !== targetY) window.scrollTo(0, targetY);
+    if (portfolioScroller().scrollTop !== targetY) portfolioScroller().scrollTo(0, targetY);
     navFades.forEach(function(animation) { animation.cancel(); });
     navFades = [];
     if (!animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var after = nav.getBoundingClientRect();
 
-    var wasVisible = after.bottom + window.scrollY - previousY > 0;
+    var wasVisible = after.bottom + portfolioScroller().scrollTop - previousY > 0;
     var isVisible = after.bottom > 0;
     if (wasVisible === isVisible) return;
 
     // Keep the departing navbar in its old viewport position while it fades.
-    var offset = isVisible ? 0 : window.scrollY - previousY;
+    var offset = isVisible ? 0 : portfolioScroller().scrollTop - previousY;
     var styles = getComputedStyle(nav);
     var transform = 'translateY(' + offset + 'px)';
     var timing = {

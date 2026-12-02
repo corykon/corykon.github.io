@@ -29,7 +29,7 @@ Date: 8/17/13
     <script>
         // Preserve the shared header on normal taps, leaving history gestures to the browser.
         window.addEventListener('pageswap', function(event) {
-            if (event.viewTransition && (event.activation?.navigationType !== 'push' || window.scrollY > 1)) {
+            if (event.viewTransition && (event.activation?.navigationType !== 'push' || (window.scrollY || document.getElementById('maincontent').scrollTop) > 1)) {
                 event.viewTransition.skipTransition();
             }
         });
@@ -41,7 +41,7 @@ Date: 8/17/13
     </script>
     <link rel="preload" href="resources/font/raleway/raleway-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="resources/css/style.css?v=mobile-nav-16">
+    <link rel="stylesheet" type="text/css" href="resources/css/style.css?v=mobile-nav-31">
     <script src="js/jquery.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
@@ -91,7 +91,7 @@ Date: 8/17/13
             <li class="contactme" title="Send a Message">
                 <button type="button" class="desktop-contact" aria-label="Contact Me" aria-controls="sidebar" aria-expanded="false">
                     <span class="label"><span>contact me</span></span>
-                    <span class="label hov-label"><span><i class="contact-plane" aria-hidden="true"></i></span></span>
+                    <span class="label hov-label"><i class="contact-plane" aria-hidden="true"></i></span>
                 </button>
             </li>
         </ul>
@@ -423,14 +423,14 @@ Date: 8/17/13
             <li class="contactme" title="Send a Message">
                 <a href="mailto:cory.fugate@gmail.com" aria-controls="sidebar" aria-expanded="false">
                     <span class="label"><span>contact me</span></span>
-                    <span class="label hov-label"><span><i class="icon-envelope-alt icon-2x" aria-hidden="true"></i></span></span>
+                    <span class="label hov-label"><i class="contact-plane" aria-hidden="true"></i></span>
                 </a>
             </li>
         </ul>
-        <div class="signature-container">
-            <div class="skateboard"></div>
-            <div class="signature"></div>
-        </div>
+        <button type="button" class="signature-container" aria-label="Do a kickflip" title="kickflip!">
+            <img class="skateboard" src="resources/images/kickflip/kf1.png" alt="" width="38" height="38">
+            <span class="signature"></span>
+        </button>
         <p><span class="ut-outline"></span>Made in UT, USA. &copy;<span id="year"></span>.
         </p>
         <script>
@@ -440,6 +440,8 @@ Date: 8/17/13
         </div>
         <div class="sub-footer">
             <div class="container">
+                <a href="./">Projects</a>
+                <a href="about.html">About</a>
                 <a href="archive/">Archive</a>
             </div>
         </div>
@@ -475,7 +477,7 @@ Date: 8/17/13
           </div>
       </div>
       <!------ End Sidebar ------->
-  <script src="js/portfolio.js?v=portfolio-history-18"></script>
+  <script src="js/portfolio.js?v=portfolio-history-25"></script>
   <!-- preload and hide all of the skateboard image kf1.png - kf9.png-->
      <div style="position: fixed; bottom: -100px; left: -1000px; z-index: 0;">
         <img src="resources/images/kickflip/kf1.png">
