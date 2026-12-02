@@ -8,6 +8,8 @@ var activeProject = null;
 var projectRequest = null;
 var gridScrollY = 0;
 var navFades = [];
+var animateProjectReturn = false;
+var portfolioSlideTimer;
 
 $('.work-item').each(function() {
     projectCards[this.hash] = this;
@@ -15,36 +17,44 @@ $('.work-item').each(function() {
 
 $(function(){
 
-   // The slide owns scroll restoration for both hash navigation and browser Back.
-   window.history.scrollRestoration = 'manual';
-   window.addEventListener('popstate', function() {
-       if (activeProject && !projectCards[window.location.hash]) navigateBackHome(false);
-   });
+   // Project panels restore their own scroll position on same-document navigation.
+   var nativeProjectNavigation = window.matchMedia('(max-width: 650px), (hover: none), (pointer: coarse)');
+   window.history.scrollRestoration = nativeProjectNavigation.matches && !history.state?.portfolioFromGrid ? 'auto' : 'manual';
+   window.addEventListener('popstate', navigateOnHashChange);
    window.addEventListener('hashchange', navigateOnHashChange);
+   initializeMobileTabs();
+   $(document).on('click', '.work-item', function(event) {
+       if (event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+       event.preventDefault();
+       if (activeProject === this) return;
+       window.history.scrollRestoration = 'manual';
+       window.history.replaceState({...history.state, portfolioGridY: window.scrollY}, '');
+       window.history.pushState({portfolioFromGrid: true, portfolioGridY: window.scrollY}, '', this.hash);
+       navigateToWorkItem(this, canSlidePortfolio());
+   });
    navigateOnHashChange();
-   if (document.getElementById('mywork') && !activeProject && document.referrer) {
-       var previousPage = new URL(document.referrer);
-       var aboutPage = new URL('about.html', window.location.href);
-       if (previousPage.origin === aboutPage.origin && previousPage.pathname === aboutPage.pathname &&
-           !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-           document.getElementById('mywork').animate([{opacity: 0}, {opacity: 1}], {
-               duration: 320,
-               easing: 'ease-out'
-           });
-       }
-   }
-   $('.back-to-port, .nav-links a.active, h1').click(function(event) {
+   document.documentElement.classList.remove('is-project-entry');
+   $(document).on('click', '.back-to-port, .nav-links a.active, h1', function(event) {
        if (!activeProject || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
        event.preventDefault();
-       window.history.pushState(null, '', window.location.pathname + window.location.search);
-       navigateBackHome(true);
+       if (nativeProjectNavigation.matches && history.state?.portfolioFromGrid) {
+           if (animateProjectReturn) return;
+           animateProjectReturn = true;
+           history.back();
+           return;
+       }
+       const home = new URL(location.href);
+       home.searchParams.delete('portfolio-view');
+       home.hash = '';
+       history.pushState(null, '', home);
+       navigateBackHome(canSlidePortfolio());
    });
 
    window.addEventListener('scroll', updateProjectScrollControls, {passive: true});
    window.addEventListener('resize', updateProjectScrollControls);
    var portfolioItem = document.getElementById('portfolio-item');
    if (portfolioItem) new ResizeObserver(updateProjectScrollControls).observe(portfolioItem);
-   $('.back-to-top').click(function() {
+   $(document).on('click', '.back-to-top', function() {
        $('#portfolio-item .back-to-port')[0].focus({preventScroll: true});
        window.scrollTo({
            top: 0,
@@ -133,6 +143,69 @@ $(function(){
 });
 
 
+// Keep the phone header and drawer mounted while navigating between the two tabs.
+function initializeMobileTabs() {
+    const shell = document.querySelector('.portfolio-page');
+    const links = [...shell.querySelectorAll('.nav-links a')];
+    const projectsPath = new URL('./', location.href).pathname;
+    const aboutPath = new URL('about.html', location.href).pathname;
+    const panels = {
+        projects: [...shell.querySelectorAll('.portfolio-stage, .project-scroll-bar')],
+        about: [...shell.querySelectorAll('#about-content')]
+    };
+    let current = panels.about.length ? 'about' : 'projects';
+    let revision = 0;
+
+    async function show(tab, push) {
+        const request = ++revision;
+        if (tab === current) return;
+        const path = tab === 'about' ? aboutPath : projectsPath;
+        try {
+            if (!panels[tab].length) {
+                const response = await fetch(path);
+                if (!response.ok) throw new Error('Page unavailable');
+                const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                if (request !== revision) return;
+                const nodes = [...page.querySelectorAll(tab === 'about' ? '#about-content' :
+                    '.portfolio-stage, .project-scroll-bar')];
+                if (!nodes.length) throw new Error('Page content unavailable');
+                panels[tab] = nodes;
+                shell.append(...nodes);
+                if (tab === 'projects') {
+                    shell.querySelectorAll('.work-item').forEach(card => { projectCards[card.hash] = card; });
+                    new ResizeObserver(updateProjectScrollControls).observe(document.querySelector('#portfolio-item'));
+                }
+            }
+            if (push) history.pushState(null, '', path);
+            panels[current].forEach(node => { node.style.display = 'none'; });
+            panels[tab].forEach(node => { node.style.removeProperty('display'); });
+            current = tab;
+            document.documentElement.classList.remove('is-document-transition');
+            document.documentElement.classList.toggle('is-about-return', tab === 'projects');
+            links.forEach((link, i) => {
+                const active = (i === 0) === (tab === 'projects');
+                link.classList.toggle('active', active);
+                if (active) link.setAttribute('aria-current', 'page');
+                else link.removeAttribute('aria-current');
+            });
+            links[0].href = projectsPath;
+            if (push) window.scrollTo(0, 0);
+        } catch {
+            if (request === revision) location.assign(path);
+        }
+    }
+
+    links.forEach((link, i) => link.addEventListener('click', event => {
+        if (!matchMedia('(max-width: 650px)').matches || activeProject || location.hash ||
+            event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        show(i === 0 ? 'projects' : 'about', true);
+    }));
+    window.addEventListener('popstate', () => {
+        show(location.pathname === aboutPath ? 'about' : 'projects', false);
+    });
+}
+
 function initializeContactDrawer() {
     const drawer = document.getElementById('sidebar');
     const main = document.getElementById('maincontent');
@@ -212,16 +285,26 @@ function initializeContactDrawer() {
     });
 }
 
-function navigateOnHashChange(){
+function canSlidePortfolio() {
+    return window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+}
+
+function navigateOnHashChange() {
     var card = projectCards[window.location.hash];
-    if (card) {
-        navigateToWorkItem(card);
-    } else if (activeProject) {
-        navigateBackHome(true);
+    // A history traversal can dispatch both popstate and hashchange.
+    if (card && card !== activeProject) {
+        navigateToWorkItem(card, false);
+    } else if (!card && activeProject) {
+        if (Number.isFinite(history.state?.portfolioGridY)) gridScrollY = history.state.portfolioGridY;
+        navigateBackHome(animateProjectReturn && canSlidePortfolio());
+        animateProjectReturn = false;
     }
 }
 
-function navigateToWorkItem(card){
+function navigateToWorkItem(card, animate){
+    var page = document.querySelector('.portfolio-page');
+    setPortfolioSlideState(page, animate);
+    if (!animate) page.classList.add('skip-portfolio-transition');
     var workItem = card.getAttribute('data-workitem');
     var projectMeta = $(card).find('.project-meta > span').get()
         .map(function(part) { return part.textContent.trim() + '.'; }).join(' ');
@@ -242,11 +325,14 @@ function navigateToWorkItem(card){
     content.empty().attr('aria-busy', 'true');
     project.addClass('show-item is-loading').removeAttr('inert');
     loading.prop('hidden', false);
-    $('.back-to-port')[0].focus({preventScroll: true});
-    scrollDuringSlide(0, previousY);
+    if (!document.documentElement.classList.contains('is-project-entry')) {
+        $('.back-to-port')[0].focus({preventScroll: true});
+    }
+    scrollDuringSlide(0, previousY, animate);
     // Position the departing panel at the same visual offset after changing scroll.
-    if (leavingGrid) grid.css('top', window.scrollY - gridScrollY);
+    if (leavingGrid) grid.css('top', animate ? window.scrollY - gridScrollY : '');
     updateProjectScrollControls();
+    finishPortfolioViewChange(page, animate);
 
     projectRequest = $.get('port-items/' + workItem + '.html')
         .done(function(markup) {
@@ -273,6 +359,7 @@ function navigateToWorkItem(card){
 
 function navigateBackHome(animate){
     var page = document.querySelector('.portfolio-page');
+    setPortfolioSlideState(page, animate);
     if (!animate) page.classList.add('skip-portfolio-transition');
     if (projectRequest) projectRequest.abort();
     var card = activeProject;
@@ -284,11 +371,11 @@ function navigateBackHome(animate){
     scrollDuringSlide(gridScrollY, projectScrollY, animate);
     updateProjectScrollControls();
     project.css('top', animate ? window.scrollY - projectScrollY : '');
-    if (!animate) {
-        // Apply the destination layout before re-enabling transitions.
-        page.getBoundingClientRect();
-        page.classList.remove('skip-portfolio-transition');
-    }
+    finishPortfolioViewChange(page, animate);
+    restorePortfolioCardFocus(card);
+}
+
+function restorePortfolioCardFocus(card) {
     card.focus({preventScroll: true});
     if (document.activeElement === card) {
         card.classList.add('restored-focus');
@@ -296,6 +383,25 @@ function navigateBackHome(animate){
             card.classList.remove('restored-focus');
         }, {once: true});
     }
+}
+
+function setPortfolioSlideState(page, animate) {
+    var root = document.documentElement;
+    clearTimeout(portfolioSlideTimer);
+    root.classList.toggle('is-portfolio-sliding', animate);
+    if (animate) {
+        var duration = parseFloat(getComputedStyle(page).getPropertyValue('--portfolio-slide-duration'));
+        portfolioSlideTimer = setTimeout(function() {
+            root.classList.remove('is-portfolio-sliding');
+        }, duration);
+    }
+}
+
+function finishPortfolioViewChange(page, animate) {
+    if (animate) return;
+    // Commit the destination layout before re-enabling transitions.
+    page.getBoundingClientRect();
+    page.classList.remove('skip-portfolio-transition');
 }
 
 function updateProjectScrollControls() {
@@ -315,7 +421,7 @@ function updateProjectScrollControls() {
 
 function scrollDuringSlide(targetY, previousY, animate = true) {
     var nav = document.querySelector('.portfolio-page > nav');
-    window.scrollTo(0, targetY);
+    if (window.scrollY !== targetY) window.scrollTo(0, targetY);
     navFades.forEach(function(animation) { animation.cancel(); });
     navFades = [];
     if (!animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

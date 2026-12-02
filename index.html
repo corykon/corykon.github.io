@@ -10,12 +10,40 @@ Date: 8/17/13
     <meta name="description" content="Online portfolio of web developer/designer Cory Fugate.">
     <meta name="author" content="Cory Fugate">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&amp;family=Raleway:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="resources/css/style.css">
+    <script>
+        if (location.hash && new URLSearchParams(location.search).get('portfolio-view') === 'detail') {
+            document.documentElement.classList.add('is-project-entry');
+            setTimeout(() => document.documentElement.classList.remove('is-project-entry'), 4000);
+        } else if (!location.hash && document.referrer) {
+            const previousPage = new URL(document.referrer);
+            const aboutPage = new URL('about.html', location.href);
+            if (previousPage.origin === aboutPage.origin && previousPage.pathname === aboutPage.pathname) {
+                document.documentElement.classList.add('is-about-return');
+            }
+        }
+    </script>
+    <style>
+        html.is-project-entry,
+        html.is-project-entry body { background-color: #f7f7f7; }
+    </style>
+    <script>
+        // Preserve the shared header on normal taps, leaving history gestures to the browser.
+        window.addEventListener('pageswap', function(event) {
+            if (event.viewTransition && (event.activation?.navigationType !== 'push' || window.scrollY > 1)) {
+                event.viewTransition.skipTransition();
+            }
+        });
+        window.addEventListener('pagereveal', function(event) {
+            if (!event.viewTransition) return;
+            // Keep the CSS entry fade from replaying after the browser transition ends.
+            document.documentElement.classList.add('is-document-transition');
+        });
+    </script>
+    <link rel="preload" href="resources/font/raleway/raleway-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="resources/css/style.css?v=mobile-nav-16">
     <script src="js/jquery.js"></script>
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
     <!-- favicon stuff -->
     <link rel="apple-touch-icon" sizes="180x180" href="resources/favicon/apple-touch-icon.png">
@@ -43,21 +71,21 @@ Date: 8/17/13
     <!------ Header/Nav ------->
     <nav>
         <div class="container">
-            <h1><img src="resources/images/c-skate-logo.png" alt="Cory Fugate Logo" /><span>Cory Fu<span class="letterG">g</span><span class="letterA">a</span>te</span></h1>
+            <h1><span class="brand-logo" aria-hidden="true"></span><span>Cory Fu<span class="letterG">g</span><span class="letterA">a</span>te</span></h1>
         <h2>Engineering & UX</h2>
         <div class="nav-links">
-            <a href="#" class="active" aria-current="page">Projects</a>
-            <a href="about.html">About</a>
+            <a href="#" class="active" aria-current="page" data-label="Projects">Projects</a>
+            <a href="about.html" data-label="About">About</a>
         </div>
         <ul>
             <li class="social"><a href="http://www.linkedin.com/pub/cory-fugate/44/434/768/" target="_blank" title="Cory's Linkedin profile">
-                    <span class="label"><i class="icon-linkedin"></i></span>
-                    <span class="label hov-label"><i class="icon-linkedin"></i></span>
+                    <span class="label"><svg class="nav-social-icon nav-social-linkedin" viewBox="0 0 1536 1792" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 1536) scale(1 -1)" d="M349 911v-991h-330v991h330zM370 1217q1 -73 -50.5 -122t-135.5 -49h-2q-82 0 -132 49t-50 122q0 74 51.5 122.5t134.5 48.5t133 -48.5t51 -122.5zM1536 488v-568h-329v530q0 105 -40.5 164.5t-126.5 59.5q-63 0 -105.5 -34.5t-63.5 -85.5q-11 -30 -11 -81v-553h-329 q2 399 2 647t-1 296l-1 48h329v-144h-2q20 32 41 56t56.5 52t87 43.5t114.5 15.5q171 0 275 -113.5t104 -332.5z"/></svg></span>
+                    <span class="label hov-label"><svg class="nav-social-icon nav-social-linkedin" viewBox="0 0 1536 1792" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 1536) scale(1 -1)" d="M349 911v-991h-330v991h330zM370 1217q1 -73 -50.5 -122t-135.5 -49h-2q-82 0 -132 49t-50 122q0 74 51.5 122.5t134.5 48.5t133 -48.5t51 -122.5zM1536 488v-568h-329v530q0 105 -40.5 164.5t-126.5 59.5q-63 0 -105.5 -34.5t-63.5 -85.5q-11 -30 -11 -81v-553h-329 q2 399 2 647t-1 296l-1 48h329v-144h-2q20 32 41 56t56.5 52t87 43.5t114.5 15.5q171 0 275 -113.5t104 -332.5z"/></svg></span>
                 </a>
             </li>
             <li class="social"><a href="https://github.com/corykon" target="_blank" title="Cory's GitHub profile">
-                    <span class="label"><i class="icon-github"></i></span>
-                    <span class="label hov-label"><i class="icon-github"></i></span>
+                    <span class="label"><svg class="nav-social-icon nav-social-github" viewBox="0 0 1536 1792" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 1536) scale(1 -1)" d="M1536 640q0 -251 -146.5 -451.5t-378.5 -277.5q-27 -5 -39.5 7t-12.5 30v211q0 97 -52 142q57 6 102.5 18t94 39t81 66.5t53 105t20.5 150.5q0 121 -79 206q37 91 -8 204q-28 9 -81 -11t-92 -44l-38 -24q-93 26 -192 26t-192 -26q-16 11 -42.5 27t-83.5 38.5t-86 13.5 q-44 -113 -7 -204q-79 -85 -79 -206q0 -85 20.5 -150t52.5 -105t80.5 -67t94 -39t102.5 -18q-40 -36 -49 -103q-21 -10 -45 -15t-57 -5t-65.5 21.5t-55.5 62.5q-19 32 -48.5 52t-49.5 24l-20 3q-21 0 -29 -4.5t-5 -11.5t9 -14t13 -12l7 -5q22 -10 43.5 -38t31.5 -51l10 -23 q13 -38 44 -61.5t67 -30t69.5 -7t55.5 3.5l23 4q0 -38 0.5 -89t0.5 -54q0 -18 -13 -30t-40 -7q-232 77 -378.5 277.5t-146.5 451.5q0 209 103 385.5t279.5 279.5t385.5 103t385.5 -103t279.5 -279.5t103 -385.5z"/></svg></span>
+                    <span class="label hov-label"><svg class="nav-social-icon nav-social-github" viewBox="0 0 1536 1792" aria-hidden="true" focusable="false"><path fill="currentColor" transform="translate(0 1536) scale(1 -1)" d="M1536 640q0 -251 -146.5 -451.5t-378.5 -277.5q-27 -5 -39.5 7t-12.5 30v211q0 97 -52 142q57 6 102.5 18t94 39t81 66.5t53 105t20.5 150.5q0 121 -79 206q37 91 -8 204q-28 9 -81 -11t-92 -44l-38 -24q-93 26 -192 26t-192 -26q-16 11 -42.5 27t-83.5 38.5t-86 13.5 q-44 -113 -7 -204q-79 -85 -79 -206q0 -85 20.5 -150t52.5 -105t80.5 -67t94 -39t102.5 -18q-40 -36 -49 -103q-21 -10 -45 -15t-57 -5t-65.5 21.5t-55.5 62.5q-19 32 -48.5 52t-49.5 24l-20 3q-21 0 -29 -4.5t-5 -11.5t9 -14t13 -12l7 -5q22 -10 43.5 -38t31.5 -51l10 -23 q13 -38 44 -61.5t67 -30t69.5 -7t55.5 3.5l23 4q0 -38 0.5 -89t0.5 -54q0 -18 -13 -30t-40 -7q-232 77 -378.5 277.5t-146.5 451.5q0 209 103 385.5t279.5 279.5t385.5 103t385.5 -103t279.5 -279.5t103 -385.5z"/></svg></span>
                 </a>
             </li>
             <li class="contactme" title="Send a Message">
@@ -447,7 +475,7 @@ Date: 8/17/13
           </div>
       </div>
       <!------ End Sidebar ------->
-  <script src="js/portfolio.js"></script>
+  <script src="js/portfolio.js?v=portfolio-history-18"></script>
   <!-- preload and hide all of the skateboard image kf1.png - kf9.png-->
      <div style="position: fixed; bottom: -100px; left: -1000px; z-index: 0;">
         <img src="resources/images/kickflip/kf1.png">
