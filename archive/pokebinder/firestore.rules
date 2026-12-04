@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /binders/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'cards'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 30
+        && request.resource.data.cards is map
+        && request.resource.data.cards.size() <= 358;
+      match /collections/{binderId} {
+        allow get, list: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['name', 'cards', 'color', 'icon', 'deleted'])
+          && request.resource.data.get('color', '#7765ed') in ['#7765ed', '#e568aa', '#e67d4c', '#d3a32b', '#2ba889', '#428bd5', '#35aebc', '#9162b8', '#d4556c', '#75869b']
+          && request.resource.data.get('icon', 'book-open') in ['book-open', 'layers', 'sparkles', 'grid-2x2']
+          && request.resource.data.get('deleted', false) is bool
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 30
+          && request.resource.data.cards is map
+          && request.resource.data.cards.size() <= 358;
+      }
+    }
+  }
+}
