@@ -726,7 +726,7 @@ function makeCard(card, set) {
   const zoom = create("span", "zoom-hint");
   zoom.append(icon("scan-search"), create("span", "", "Explore card"));
   const collectedMark = create("span", "collected-mark");
-  collectedMark.append(icon("circle-check"));
+  collectedMark.append(icon("check-bold"));
   collectedMark.setAttribute("aria-hidden", "true");
   artwork.append(image, zoom);
   const body = create("div", "card-body");
