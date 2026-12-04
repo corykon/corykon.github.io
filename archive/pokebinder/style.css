@@ -4900,7 +4900,7 @@ html { scrollbar-gutter: stable; }
 .ownership-binder-link .icon { width: 17px; height: 17px; color: var(--accent); }
 .ownership-binder-link .option-count { margin-left: auto; }
 
-.card .card-meta .card-set-label::before { content: "·"; margin-right: 8px; color: var(--muted); }
+.card-meta-separator { color: var(--muted); text-decoration: none; pointer-events: none; }
 .card .global-card-ownership,
 .card .global-card-ownership > span,
 .card .global-card-ownership .ownership-trigger { font-size: .82rem; }
@@ -5003,3 +5003,18 @@ html { scrollbar-gutter: stable; }
 .card:not(.is-collected):focus-within .card-art img {
   filter: grayscale(0) drop-shadow(0 8px 7px #0002);
 }
+
+/* Binder navigation reveals content once, with stable layout and quiet motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter:has(> .binder-intro) { animation: none; }
+  .page-enter > .binder-intro h1 { animation: binder-arrive .38s ease-out both; }
+  .page-enter > .binder-intro p { animation: binder-arrive .38s .05s ease-out both; }
+  .page-enter > .binder-grid > .binder-tile { animation: binder-arrive .42s var(--binder-entrance-delay, .1s) cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes binder-arrive {
+    from { opacity: 0; translate: 0 10px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+
+.card .detail-button:hover:not(:disabled),
+.card .detail-button:focus-visible { background: rgb(255 255 255 / .7); border-color: var(--muted); color: var(--text); }

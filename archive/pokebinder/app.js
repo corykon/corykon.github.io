@@ -209,10 +209,12 @@ function renderChooser() {
     tile.addEventListener("click", (event) => {
       if (!event.target.closest("button, a, input, .dropdown-panel")) chooseBinder(id);
     });
+    tile.style.setProperty("--binder-entrance-delay", `${Math.min(grid.children.length, 7) * 55 + 100}ms`);
     grid.append(tile);
   }
   const add = button("Create a binder", "plus", "binder-tile new-binder");
   add.addEventListener("click", openNewBinder);
+  add.style.setProperty("--binder-entrance-delay", `${Math.min(grid.children.length, 7) * 55 + 100}ms`);
   grid.append(add);
   main.append(grid);
 }
@@ -572,6 +574,8 @@ function renderHome() {
       link.hidden = !`${set.name} ${set.year}`
         .toLowerCase()
         .includes(searchTerm.trim().toLowerCase());
+      highlight(link.querySelector("h3"), set.name, searchTerm);
+      highlight(link.querySelector(".set-year"), String(set.year), searchTerm);
     }
     empty.hidden = [...grid.children].some((item) => !item.hidden);
   }
@@ -724,7 +728,7 @@ function makeCard(card, set) {
     { once: true },
   );
   const zoom = create("span", "zoom-hint");
-  zoom.append(icon("scan-search"), create("span", "", "Explore card"));
+  zoom.append(icon("scan-search"), create("span", "", "Details"));
   const collectedMark = create("span", "collected-mark");
   collectedMark.append(icon("check-bold"));
   collectedMark.setAttribute("aria-hidden", "true");
@@ -754,7 +758,9 @@ function makeCard(card, set) {
   if (isCollection()) {
     const origin = create("a", "card-set-label", `${set.name} #${card.number}`);
     origin.href = `#${set.id}`;
-    badges.append(origin);
+    const separator = create("span", "card-meta-separator", "·");
+    separator.setAttribute("aria-hidden", "true");
+    badges.append(separator, origin);
   }
   body.append(actions);
   tile.append(artwork, body);
@@ -1158,8 +1164,7 @@ function updateProfile() {
   const all = button("All binders", "layers");
   all.addEventListener("click", () => {
     binderDropdown.close();
-    location.hash = "#binders";
-    if (location.hash === "#binders") render(true);
+    navigateToBinders();
   });
   const add = button("Create binder", "plus");
   add.addEventListener("click", openNewBinder);
@@ -1204,6 +1209,15 @@ document
       submit.disabled = false;
     }
   });
+function navigateToBinders() {
+  // Avoid native anchor scrolling to the header button whose ID is "binders".
+  if (location.hash !== "#binders") history.pushState(null, "", "#binders");
+  render(true);
+}
+document.querySelector('.primary-nav a[href="#binders"]').addEventListener("click", event => {
+  event.preventDefault();
+  navigateToBinders();
+});
 window.addEventListener("hashchange", () => {
   closeDialog(document.querySelector("#card-dialog"));
   activeFilter = "all";
