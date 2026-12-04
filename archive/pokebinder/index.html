@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f8fc" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const theme = localStorage.getItem("pokebinder.theme");
+        if (theme === "light" || theme === "dark")
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+      } catch {}
+    </script>
+    <meta
+      name="description"
+      content="A colorful home for your vintage Pokémon card collection. Track sets, collect cards, and rediscover the original Pokémon."
+    />
+    <title>PokéBinder</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body class="session-loading">
+    <section
+      id="session-loading"
+      class="session-loader"
+      aria-labelledby="loading-title"
+    >
+      <div class="loading-content" role="status" aria-live="polite">
+        <div class="loading-mark">
+          <img src="logo.svg" width="76" height="76" alt="" />
+        </div>
+        <h1 id="loading-title">Opening PokéBinder…</h1>
+        <p id="loading-description">Checking your saved session.</p>
+        <div class="loading-track" aria-hidden="true"><span></span></div>
+        <div id="loading-actions" class="loading-actions" hidden>
+          <button id="loading-retry" type="button">Try again</button
+          ><button id="loading-signout" type="button" hidden>Sign out</button>
+        </div>
+      </div>
+    </section>
+    <header class="bar">
+      <div class="frame bar-inner">
+        <a class="brand" href="#" aria-label="PokéBinder"
+          ><span class="brand-mark"
+            ><img src="logo.svg" width="30" height="30" alt="" /></span
+          >Poké<span class="brand-light">Binder</span
+          ><span class="beta">BETA</span></a
+        >
+        <nav class="primary-nav" aria-label="Main navigation"><a href="#binders">Binders</a><a href="#collection">All cards</a></nav>
+        <nav class="header-actions" aria-label="Account and preferences">
+          <button
+            id="theme"
+            class="icon-button"
+            type="button"
+            aria-label="Switch theme"
+          ></button>
+          <button id="binders" type="button">Binders</button>
+          <button id="profile" class="profile" type="button">
+            Rename binder
+          </button>
+          <button
+            id="account"
+            class="account-avatar"
+            type="button"
+            aria-label="Account options"
+          ></button>
+        </nav>
+      </div>
+    </header>
+    <div id="account-dropdown" class="account-dropdown">
+      <div id="account-details"></div>
+      <button id="account-signout" type="button">Sign out</button>
+    </div>
+    <p id="sync-notice" class="frame notice" role="status" hidden></p>
+    <main class="frame" id="main" hidden></main>
+    <section
+      class="auth-screen"
+      id="auth-screen"
+      hidden
+      aria-labelledby="auth-title"
+    >
+      <div class="auth-stack">
+        <div class="auth-error" id="auth-error" hidden>
+          <span id="auth-message" role="alert"></span>
+          <button id="dismiss-error" type="button" aria-label="Dismiss error">
+            ×
+          </button>
+        </div>
+        <div class="auth-card">
+          <span class="brand-mark auth-logo"
+            ><img src="logo.svg" width="40" height="40" alt=""
+          /></span>
+          <h1 id="auth-title">PokéBinder</h1>
+          <p id="auth-intro">Track your Pokémon collection.</p>
+          <form id="auth-form" novalidate>
+            <label for="auth-email">Email <span id="email-error"></span></label>
+            <input
+              id="auth-email"
+              type="email"
+              autocomplete="email"
+              required
+              aria-describedby="email-error"
+            />
+            <label for="auth-password"
+              >Password <span id="password-error"></span
+            ></label>
+            <div class="password-field">
+              <input
+                id="auth-password"
+                type="password"
+                autocomplete="current-password"
+                required
+                aria-describedby="password-error"
+              />
+              <button
+                id="show-password"
+                hidden
+                type="button"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                Show
+              </button>
+            </div>
+            <button class="primary" id="auth-submit" type="submit">
+              Sign in
+            </button>
+          </form>
+          <button id="auth-google" type="button">
+            <img
+              src="assets/icons/google.svg"
+              width="18"
+              height="18"
+              alt=""
+            />Sign in with Google
+          </button>
+        </div>
+        <div class="auth-links">
+          <button id="auth-mode" type="button">Create an account</button>
+        </div>
+      </div>
+    </section>
+    <dialog id="profile-dialog" aria-labelledby="profile-title">
+      <form id="profile-form">
+        <div class="manage-binder-heading">
+          <h1 id="profile-title">Manage binder</h1>
+          <button
+            id="binder-more"
+            class="icon-button"
+            type="button"
+            aria-label="More binder actions"
+          ></button>
+          <div id="binder-more-panel" class="binder-more-panel"></div>
+        </div>
+        <label for="username">Binder name</label>
+        <input
+          aria-describedby="binder-name-help"
+          id="username"
+          name="username"
+          autofocus
+          required
+          maxlength="30"
+          autocomplete="off"
+        />
+        <p id="binder-name-help">Give this collection a name you’ll recognize.</p>
+        <fieldset class="binder-colors">
+          <legend>Color</legend>
+          <div id="edit-binder-colors"></div>
+        </fieldset>
+        <div class="actions">
+          <button type="button" id="cancel-profile">Cancel</button>
+          <button class="primary" type="submit">Save binder</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog
+      id="card-dialog"
+      class="card-dialog"
+      aria-labelledby="card-title"
+      closedby="any"
+    ></dialog>
+    <dialog id="new-binder-dialog" aria-labelledby="new-binder-title">
+      <form id="new-binder-form">
+        <h1 id="new-binder-title">Create a binder</h1>
+        <label for="binder-name">Binder name</label>
+        <input
+          id="binder-name"
+          required
+          maxlength="30"
+          autocomplete="off"
+          placeholder="e.g. My vintage collection"
+        />
+        <fieldset class="binder-colors">
+          <legend>Color</legend>
+          <div id="binder-colors"></div>
+        </fieldset>
+        <fieldset class="binder-icons">
+          <legend>Icon</legend>
+          <div id="binder-icons"></div>
+        </fieldset>
+        <p>Each binder tracks its own cards and copy counts.</p>
+        <div class="actions">
+          <button type="button" id="cancel-binder">Cancel</button
+          ><button class="primary" type="submit">Create binder</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="binder-dropdown" class="binder-dropdown"></div>
+    <dialog id="delete-binder-dialog" aria-labelledby="delete-binder-title">
+      <form id="delete-binder-form">
+        <h1 id="delete-binder-title">Delete binder?</h1>
+        <p id="delete-binder-description"></p>
+        <div class="actions">
+          <button type="button" id="cancel-delete-binder">Keep binder</button
+          ><button class="danger" type="submit">Delete binder</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="binder-undo" class="undo-notice" role="status" hidden></div>
+    <p class="sr-only" id="announcement" role="status"></p>
+    <footer>
+      <div class="frame footer-inner">
+        <span>Unofficial fan project</span>
+        <nav class="footer-links" aria-label="Project and credits">
+          <a href="https://github.com/corykon/corykon.github.io/tree/main/archive/pokebinder"><span class="icon" style="--icon: url('assets/icons/github.svg')" aria-hidden="true"></span>Open source on GitHub</a>
+          <a href="https://github.com/PokemonTCG/pokemon-tcg-data"><span class="icon" style="--icon: url('assets/icons/github.svg')" aria-hidden="true"></span>Card data</a>
+          <a href="https://pokeapi.co/"><span class="icon" style="--icon: url('assets/icons/pokeball.svg')" aria-hidden="true"></span>PokéAPI</a>
+          <a href="https://lucide.dev/"><span class="icon" style="--icon: url('assets/icons/feather.svg')" aria-hidden="true"></span>Lucide icons</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
