@@ -42,26 +42,38 @@
     </section>
     <header class="bar">
       <div class="frame bar-inner">
-        <a class="brand" href="#" aria-label="PokéBinder"
-          ><span class="brand-mark"
-            ><img src="logo.svg" width="30" height="30" alt="" /></span
-          >Poké<span class="brand-light">Binder</span
-          ><span class="beta">BETA</span></a
-        >
-        <nav class="primary-nav" aria-label="Main navigation"><a href="#binders">Binders</a><a href="#collection">All cards</a></nav>
+        <div class="header-navigation">
+          <a class="brand" href="#" aria-label="PokéBinder"
+            ><span class="brand-mark"
+              ><img src="logo.svg" width="30" height="30" alt="" /></span
+            >Poké<span class="brand-light">Binder</span></a
+          >
+          <nav class="primary-nav" aria-label="Main navigation"><a href="#binders">Binders</a><a href="#collection">All cards</a></nav>
+        </div>
+        <div id="global-search" hidden>
+          <div class="catalog-field search-wrap"><input class="search" type="search" placeholder="Search" aria-label="Search sets and cards" autocomplete="off"><button id="search-close" type="button" aria-label="Close search">×</button></div>
+          <div id="search-results" hidden></div>
+          <dialog id="search-sheet" aria-label="Search sets and cards">
+            <div class="search-prompt">
+              <div class="search-card-fan" aria-hidden="true"><i></i><i></i><i></i></div>
+              <p>search for pokemon cards...</p>
+            </div>
+          </dialog>
+        </div>
         <nav class="header-actions" aria-label="Account and preferences">
+          <button id="search-toggle" data-tooltip="Search" class="icon-button" type="button" aria-label="Search sets and cards"></button>
           <button
             id="theme"
             class="icon-button"
             type="button"
             aria-label="Switch theme"
           ></button>
-          <button id="binders" type="button">Binders</button>
+          <button id="binders" data-tooltip="Binders" class="icon-button" type="button" aria-label="Switch binder"></button>
           <button id="profile" class="profile" type="button">
             Rename binder
           </button>
           <button
-            id="account"
+            id="account" data-tooltip="Account"
             class="account-avatar"
             type="button"
             aria-label="Account options"
@@ -146,6 +158,30 @@
       <form id="profile-form">
         <div class="manage-binder-heading">
           <h1 id="profile-title">Manage binder</h1>
+          <button id="close-profile" class="icon-button" type="button" aria-label="Close manage binder"></button>
+        </div>
+        <div class="manage-binder-body">
+          <label for="username">Binder name</label>
+          <input
+            aria-describedby="binder-name-help"
+            id="username"
+            name="username"
+            autofocus
+            required
+            maxlength="30"
+            autocomplete="off"
+          />
+          <p id="binder-name-help">Give this collection a name you’ll recognize.</p>
+          <fieldset class="binder-colors">
+            <legend>Color</legend>
+            <div id="edit-binder-colors"></div>
+          </fieldset>
+          <fieldset id="binder-goals"></fieldset>
+          <fieldset id="binder-stats"></fieldset>
+        </div>
+        <div class="actions">
+          <button type="button" id="cancel-profile">Cancel</button>
+          <button class="primary" type="submit">Save binder</button>
           <button
             id="binder-more"
             class="icon-button"
@@ -153,25 +189,6 @@
             aria-label="More binder actions"
           ></button>
           <div id="binder-more-panel" class="binder-more-panel"></div>
-        </div>
-        <label for="username">Binder name</label>
-        <input
-          aria-describedby="binder-name-help"
-          id="username"
-          name="username"
-          autofocus
-          required
-          maxlength="30"
-          autocomplete="off"
-        />
-        <p id="binder-name-help">Give this collection a name you’ll recognize.</p>
-        <fieldset class="binder-colors">
-          <legend>Color</legend>
-          <div id="edit-binder-colors"></div>
-        </fieldset>
-        <div class="actions">
-          <button type="button" id="cancel-profile">Cancel</button>
-          <button class="primary" type="submit">Save binder</button>
         </div>
       </form>
     </dialog>

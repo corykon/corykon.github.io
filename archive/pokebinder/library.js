@@ -35,16 +35,33 @@ export function readLibrary(storage) {
   }
   return library;
 }
+export function searchText(text) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+export function searchMatcher(query) {
+  const normalize = value => searchText(value).replace(/[’']/g, "").trim().replace(/\s+/g, " ");
+  const phrase = normalize(query);
+  const tokens = phrase.split(" ");
+  return value => {
+    const text = normalize(value);
+    if (text.includes(phrase)) return 0;
+    return tokens.every(token => text.includes(token)) ? 1 : -1;
+  };
+}
+
 export function highlight(node, text, query) {
   node.replaceChildren();
-  const needle = query.trim().toLowerCase();
+  text = text.normalize("NFC");
+  const needle = searchText(query.trim());
+  const haystack = searchText(text);
   if (!needle) {
     node.textContent = text;
     return;
   }
   let start = 0;
   let index;
-  while ((index = text.toLowerCase().indexOf(needle, start)) !== -1) {
+  while ((index = haystack.indexOf(needle, start)) !== -1) {
     node.append(document.createTextNode(text.slice(start, index)));
     const mark = document.createElement("mark");
     mark.textContent = text.slice(index, index + needle.length);
