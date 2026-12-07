@@ -11,6 +11,7 @@ import {
   icon,
   button,
   iconButton,
+  searchEmptyState,
   rarityBadge,
   cardTypes,
   typeBadge,
@@ -597,7 +598,11 @@ function renderHome() {
   headingRow.append(copy, searchWrap);
   main.append(headingRow);
   const grid = create("div", "sets");
-  const empty = create("p", "notice", "No sets match your search.");
+  const empty = searchEmptyState("No matching sets.", "Clear search", () => {
+    search.value = "";
+    filter();
+    search.focus();
+  });
   for (const set of sets) {
     const link = create("a", "set");
     link.href = "#" + set.id;
@@ -903,7 +908,7 @@ function orderSearchResults(grid, items) {
 
 function filterCards() {
   const tiles = main.querySelectorAll("[data-card-id]");
-  if (!tiles.length) return;
+  if (!main.querySelector("#empty-cards")) return;
   const rank = searchMatcher(cardSearch);
   const ordered = [];
   let visible = 0;
@@ -942,7 +947,7 @@ function filterCards() {
     highlight(tile.querySelector("h2"), tile.dataset.title, cardSearch);
     if (!tile.hidden) visible++;
   }
-  orderSearchResults(tiles[0].parentElement, ordered);
+  if (tiles.length) orderSearchResults(tiles[0].parentElement, ordered);
   for (const control of main.querySelectorAll("[data-collection-filter]"))
     control.querySelector(".option-count").textContent = totals[control.dataset.collectionFilter];
   for (const node of main.querySelectorAll("[data-facet-value]")) {
@@ -953,7 +958,16 @@ function filterCards() {
   if (label)
     label.textContent = `${visible} ${visible === 1 ? "card" : "cards"}`;
   const empty = main.querySelector("#empty-cards");
-  if (empty) empty.hidden = visible > 0;
+  empty.hidden = visible > 0;
+  if (!visible) {
+    const hasQuery = Boolean(cardSearch.trim());
+    const hasFilters = typeFilter.size || rarityFilter.size || activeFilter !== "all" ||
+      (isCollection() && (allCardsSets.size || allCardsDuplicates || collectionBinderIds().length));
+    empty.querySelector("p").textContent = hasQuery ? "No matching cards." : hasFilters ? "No cards match these filters." : "No collected cards yet.";
+    const action = empty.querySelector("button");
+    action.hidden = !hasQuery && !hasFilters;
+    action.lastElementChild.textContent = hasQuery ? "Clear search" : "Clear filters";
+  }
 }
 async function renderSet(set, version, allCollected = false) {
   main.style.setProperty("--set", set.color);
@@ -1141,7 +1155,24 @@ async function renderSet(set, version, allCollected = false) {
   results.id = "results-count";
   results.setAttribute("role", "status");
   main.append(toolbar, results, grid);
-  const empty = create("p", "notice", "No cards match these filters.");
+  const empty = searchEmptyState("No matching cards.", "Clear search", () => {
+    if (cardSearch.trim()) {
+      cardSearch = search.value = "";
+      filterCards();
+      search.focus();
+      return;
+    }
+    activeFilter = "all";
+    typeFilter.clear();
+    rarityFilter.clear();
+    if (allCollected) {
+      allCardsSets.clear();
+      allCardsDuplicates = false;
+      history.replaceState(null, "", "#collection");
+    }
+    render();
+    main.querySelector("input.search")?.focus();
+  });
   empty.id = "empty-cards";
   empty.hidden = true;
   main.append(empty);

@@ -97,7 +97,42 @@ export function openDetails(card, set, collectionControls) {
   back.setAttribute("aria-hidden", "true");
   rotor.append(front, back);
   flip.append(rotor);
-  flip.addEventListener("click", () => {
+  const scanMenu = create("div", "scan-menu");
+  scanMenu.popover = "auto";
+  scanMenu.append(zoom);
+  flip.title = "Click to flip. Press and hold for scan options.";
+  let holdTimer, startX, startY, held = false;
+  const cancelHold = () => clearTimeout(holdTimer);
+  function showScanMenu() {
+    cancelHold();
+    if (!flip.isConnected || !dialog.open) return;
+    held = true;
+    const rect = flip.getBoundingClientRect();
+    scanMenu.style.left = `${rect.left + rect.width / 2}px`;
+    scanMenu.style.top = `${rect.top + rect.height / 2}px`;
+    scanMenu.showPopover();
+    zoom.focus({ preventScroll: true });
+  }
+  flip.addEventListener("pointerdown", event => {
+    held = false;
+    if (event.button !== 0 || !event.isPrimary) return;
+    startX = event.clientX;
+    startY = event.clientY;
+    holdTimer = setTimeout(showScanMenu, 500);
+  });
+  flip.addEventListener("pointermove", event => {
+    if (Math.hypot(event.clientX - startX, event.clientY - startY) > 8) cancelHold();
+  });
+  for (const type of ["pointerup", "pointercancel", "pointerleave"]) flip.addEventListener(type, cancelHold);
+  flip.addEventListener("contextmenu", event => { event.preventDefault(); showScanMenu(); });
+  flip.addEventListener("keydown", event => {
+    if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+      event.preventDefault();
+      showScanMenu();
+    }
+  });
+  flip.addEventListener("click", event => {
+    if (held && event.detail) return;
     const flipped = flip.getAttribute("aria-pressed") !== "true";
     flip.setAttribute("aria-pressed", String(flipped));
     flip.setAttribute(
@@ -110,7 +145,7 @@ export function openDetails(card, set, collectionControls) {
     back.setAttribute("aria-hidden", String(!flipped));
   });
   const artworkInner = create("div", "detail-artwork-inner");
-  artworkInner.append(flip, zoom);
+  artworkInner.append(flip, scanMenu);
   artwork.append(artworkInner);
   const copy = create("div", "detail-copy");
   const title = create("h1", "", card.name);

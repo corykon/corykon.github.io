@@ -48,8 +48,9 @@ a img { border: none; }
 html, body { background-color: #053046; }
 
 body{
+    color: #454d50;
     font-family: 'Raleway', sans-serif;
-    font-weight: 200;
+    font-weight: 300;
 }
 
 .fade-in {
@@ -237,7 +238,7 @@ h1 {
     color: #053046;
     text-transform: uppercase;
     float: left;
-    font-weight: 200;
+    font-weight: 300;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -262,7 +263,7 @@ h1 .letterG{letter-spacing: 1px;}
 
 h2{
     font-size: 14px;
-    font-weight: 200;
+    font-weight: 300;
     text-transform: uppercase;
     float: left;
     color: #a2a2a2;
@@ -554,7 +555,7 @@ ul li.contactme .label span{position:relative; top: 9px;}
     color: #fff;
     pointer-events: none;
     font-size: 16px;
-    font-weight: 200;
+    font-weight: 300;
     line-height: 1.3;
     text-transform: uppercase;
     opacity: 0;
@@ -897,7 +898,7 @@ ul li.contactme .label span{position:relative; top: 9px;}
 
 .experience-company,
 .education-school {
-    color: #000;
+    color: #454d50;
     margin-top: 2px;
 }
 
@@ -982,7 +983,7 @@ ul.photo-container img {
 
 #portfolio-item h2 {
     font-size: 56px;
-    font-weight: 200;
+    font-weight: 300;
     color: #053046;
     text-transform: none;
     float: none;
@@ -1007,7 +1008,7 @@ ul.photo-container img {
 
 #portfolio-item h3{
     font-size: 28px;
-    font-weight: 200;
+    font-weight: 300;
     color: #053046;
     text-transform: none;
     float: none;
@@ -1017,6 +1018,7 @@ ul.photo-container img {
 }
 
 #portfolio-item p{
+    color: #454d50;
     margin: 15px 0;
 }
 
@@ -1124,7 +1126,7 @@ ul.photo-container img {
     text-transform: uppercase;
     color: #a0a0a0;
     font-size: 14px;
-    font-weight: 200;
+    font-weight: 300;
 }
 
 .project-scroll-bar button {
@@ -1416,8 +1418,8 @@ input, textarea{
     box-shadow: 1px 1px 3px #044863 inset;
     border: 1px solid transparent;
     background-color: #235168;
-    font-family: 'Raleway';
-    font-weight: 200;
+    font-family: 'Raleway', sans-serif;
+    font-weight: 300;
     color: #fff;
     width: 100%;
     padding: 5px;
@@ -1458,7 +1460,7 @@ textarea{
     cursor: pointer;
     box-shadow: none;
     border: none;
-    font-family: 'Raleway';
+    font-family: 'Raleway', sans-serif;
 }
 
 #sidebar .action-btn:not(.disabled):focus {
@@ -1488,7 +1490,7 @@ textarea{
     right: 22px;
     top: 14px;
     text-transform: lowercase;
-    font-weight: 100;
+    font-weight: 300;
     line-height: 1.5;
     opacity: 0.3;
     transition: opacity .5s;
