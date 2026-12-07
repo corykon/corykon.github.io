@@ -1,5 +1,5 @@
 import { searchMatcher } from "./library.js";
-import { create, button, icon } from "./ui.js";
+import { create, button, icon, searchEmptyState } from "./ui.js";
 
 export function setupCatalogSearch({ logo, sets, catalog, loadCards, getBinders, currentBinder, openCard, searchControls, refreshControls }) {
   const root = document.querySelector("#global-search");
@@ -92,8 +92,13 @@ export function setupCatalogSearch({ logo, sets, catalog, loadCards, getBinders,
       }
     }
     results.append(...groups);
-    const message = loading ? "Searching cards…" : catalog.size < sets.length ? "Some sets couldn’t load. Search again to retry." : !matches ? "No matching sets or cards." : "";
+    const message = loading ? "Searching cards…" : catalog.size < sets.length ? "Some sets couldn’t load. Search again to retry." : "";
     if (message) results.append(create("p", "muted", message));
+    else if (!matches) results.append(searchEmptyState("No matching sets or cards.", "Clear search", () => {
+      input.value = "";
+      draw();
+      input.focus();
+    }));
   }
 
   input.oninput = async () => {
@@ -103,11 +108,20 @@ export function setupCatalogSearch({ logo, sets, catalog, loadCards, getBinders,
     await Promise.allSettled(sets.map(loadCards));
     if (version === request) draw();
   };
+  const viewport = window.visualViewport;
+  function fitKeyboard() {
+    if (!viewport || !sheet.open) return;
+    sheet.style.setProperty("--search-visible-height", `${viewport.height - 12}px`);
+    sheet.style.setProperty("--search-keyboard-inset", `${Math.max(0, innerHeight - viewport.height - viewport.offsetTop)}px`);
+  }
+  viewport?.addEventListener("resize", fitKeyboard);
+  viewport?.addEventListener("scroll", fitKeyboard);
   toggle.onclick = () => {
     sheet.prepend(field);
     sheet.append(results);
     sheet.showModal();
-    input.focus();
+    input.focus({ preventScroll: true });
+    fitKeyboard();
   };
   sheet.addEventListener("close", () => {
     if (!sheet.open && field.parentElement === sheet) {

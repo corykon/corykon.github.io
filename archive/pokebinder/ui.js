@@ -17,6 +17,13 @@ export function button(label, glyph, className = "") {
   if (label) node.append(create("span", "", label));
   return node;
 }
+export function searchEmptyState(message, actionLabel, onClear) {
+  const panel = create("div", "search-empty");
+  const action = button(actionLabel, "rotate-ccw", "empty-reset");
+  action.addEventListener("click", onClear);
+  panel.append(icon("inbox"), create("p", "", message), action);
+  return panel;
+}
 export function iconButton(label, glyph) {
   const node = button("", glyph, "icon-button");
   node.setAttribute("aria-label", label);

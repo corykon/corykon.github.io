@@ -87,6 +87,10 @@ function readableError(error) {
       return "An account already exists for this email. Sign in instead.";
     case "auth/weak-password":
       return "Choose a password with at least 6 characters.";
+    case "auth/unauthorized-domain":
+      return location.hostname === "127.0.0.1"
+        ? "For Google sign-in, open this page using localhost instead of 127.0.0.1."
+        : "This domain isn’t enabled for Google sign-in. Open PokéBinder at coryfugate.com.";
     case "auth/popup-blocked":
       return "Your browser blocked the Google sign-in window. Allow pop-ups and try again.";
     case "auth/network-request-failed":
