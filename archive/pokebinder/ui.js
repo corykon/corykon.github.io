@@ -56,10 +56,15 @@ export function typeBadge(type, withName = false) {
   badge.title = type;
   const circle = create("span", "type-circle");
   circle.dataset.type = key;
-  const image = create("img");
-  image.src = `assets/types/${key}.svg`;
-  image.alt = withName ? "" : type;
-  circle.append(image);
+  if (type === "Trainer" || type === "Energy") {
+    circle.textContent = type[0];
+    circle.setAttribute("aria-hidden", "true");
+  } else {
+    const image = create("img");
+    image.src = `assets/types/${key}.svg`;
+    image.alt = withName ? "" : type;
+    circle.append(image);
+  }
   badge.append(circle);
   if (withName) badge.append(create("span", "", type));
   return badge;
@@ -168,11 +173,11 @@ export function setupPreferences() {
       meta.content === "dark" ||
       (meta.content === "light dark" && system.matches);
     theme.replaceChildren(icon(dark ? "sun" : "moon"));
+    theme.dataset.tooltip = dark ? "Light mode" : "Dark mode";
     theme.setAttribute(
       "aria-label",
       dark ? "Switch to light mode" : "Switch to dark mode",
     );
-    theme.title = theme.getAttribute("aria-label");
     document.querySelector('meta[name="theme-color"]').content = dark
       ? "#101017"
       : "#f7f8fc";

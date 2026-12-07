@@ -1,3 +1,4 @@
+import { marketValue } from "./market.js";
 import {
   create,
   icon,
@@ -35,7 +36,9 @@ function facts(items) {
   const list = create("dl", "facts");
   for (const [key, value] of items) {
     const pair = create("div");
-    pair.append(create("dt", "", key), create("dd", "", value));
+    const definition = create("dd");
+    definition.append(value);
+    pair.append(create("dt", "", key), definition);
     list.append(pair);
   }
   return list;
@@ -122,11 +125,14 @@ export function openDetails(card, set, collectionControls) {
   const metadata = create("div", "detail-header-meta");
   metadata.append(badges);
   if (controls.classList.contains("global-card-ownership")) metadata.append(controls);
-  copy.append(
-    create("p", "eyebrow", `${set.name} · #${card.number} / ${set.total}`),
-    titleRow,
-    metadata,
-  );
+  const setLabel = create("p", "eyebrow");
+  const setLink = create("a", "detail-set-link", set.name);
+  setLink.href = `#${set.id}`;
+  setLink.addEventListener("click", event => {
+    if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeDialog(dialog);
+  });
+  setLabel.append(setLink, ` · #${card.number} / ${set.total}`);
+  copy.append(setLabel, titleRow, metadata);
   if (!controls.classList.contains("global-card-ownership")) copy.append(controls);
   const tabs = create("div", "detail-tabs");
   tabs.setAttribute("role", "tablist");
@@ -180,12 +186,15 @@ export function openDetails(card, set, collectionControls) {
     facts([
       ["Card type", [card.supertype, ...(card.subtypes || [])].join(" · ")],
       ["Rarity", card.rarity || "No rarity"],
+      ...(card.evolvesFrom ? [["Evolves from", card.evolvesFrom]] : []),
       ["Illustrated by", card.artist || "Not credited"],
       ...(card.hp ? [["Hit points", card.hp + " HP"]] : []),
       ...(card.level ? [["Level", card.level]] : []),
-      ...(card.evolvesFrom ? [["Evolves from", card.evolvesFrom]] : []),
     ]),
   );
+  const marketPanel = create("section", "market-panel");
+  marketPanel.append(create("h3", "", "Market value"), marketValue(card, true));
+  cardDetails.append(marketPanel);
   if (card.supertype === "Pokémon") {
     const combat = create("div", "combat-facts");
     for (const [label, values] of [
@@ -194,7 +203,7 @@ export function openDetails(card, set, collectionControls) {
     ]) {
       const item = create("div");
       item.append(create("h3", "", label));
-      if (!values?.length) item.append(create("span", "muted", "None"));
+      if (!values?.length) item.append(create("span", "combat-value muted", "None"));
       else
         for (const value of values) {
           const badge = create("div", "combat-value");

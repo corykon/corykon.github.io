@@ -76,7 +76,10 @@ export function multiFilter(label, values, selected, kind, onChange, format = va
   heading.append(clear);
   panel.append(heading);
   const checks = [];
-  for (const value of values) {
+  const categories = kind === "type" ? ["Trainer", "Energy"].filter(value => values.includes(value)) : [];
+  const regular = values.filter(value => !categories.includes(value));
+  for (const value of [...regular, ...categories]) {
+    if (regular.length && value === categories[0]) panel.append(create("hr", "type-divider"));
     const row = create("label", "filter-option");
     const input = create("input");
     input.type = "checkbox";

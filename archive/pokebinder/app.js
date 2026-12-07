@@ -1,3 +1,5 @@
+import { marketValue } from "./market.js";
+import { setupCatalogSearch } from "./search.js";
 import {
   connectAccount,
   isSignedIn,
@@ -20,8 +22,9 @@ import {
   normalizeCards,
   binderColors,
   binderIcons,
+  statLabels, defaultStats,
 } from "./collection.js";
-import { readLibrary, highlight } from "./library.js";
+import { readLibrary, highlight, searchMatcher } from "./library.js";
 import { attachDropdown, multiFilter } from "./dropdowns.js";
 import { openDetails } from "./details.js";
 
@@ -65,6 +68,27 @@ const sets = [
     color: "#e36bb5",
     history:
       "Base Set 2 revisited the early collection with 130 cards drawn from Base Set and Jungle. The distinctive Poké Ball “2” expansion symbol sets these reprints apart from their original releases.",
+  },
+  {
+    id: "base5", name: "Team Rocket", year: 2000, total: 83,
+    release: "April 24, 2000", color: "#bf4553",
+    history: "Team Rocket introduced Dark Pokémon and Trainer cards built around the villainous team. Its checklist includes the secret holographic Dark Raichu, numbered 83/82.",
+  },
+  {
+    id: "gym1", name: "Gym Heroes", year: 2000, total: 132,
+    release: "August 14, 2000", color: "#cb942d",
+    history: "Gym Heroes introduced Gym Leader-owned Pokémon and Stadium cards. Its checklist features Brock, Misty, Lt. Surge, and Erika alongside their signature Pokémon.",
+  },
+  {
+    id: "gym2", name: "Gym Challenge", year: 2000, total: 132,
+    release: "October 16, 2000", color: "#397caa",
+    history: "Gym Challenge expanded the Gym Leader collections with Pokémon belonging to Koga, Sabrina, Blaine, and Giovanni, including Blaine’s Charizard and Sabrina’s Gengar.",
+  },
+  {
+    id: "sv3pt5", name: "Scarlet & Violet—151", year: 2023, total: 207,
+    release: "September 22, 2023", color: "#ce586b",
+    history: "151 revisits the original Kanto Pokémon in Pokédex order. The checklist includes 165 cards in the main set and 42 additional numbered cards.",
+    checklist: "assets/sets/sv3pt5.json",
   },
 ];
 const main = document.querySelector("#main");
@@ -234,7 +258,7 @@ function progress(collected, total, label) {
 }
 function logo(set) {
   const image = create("img", "set-logo");
-  image.src = `assets/sets/${set.id}.png`;
+  image.src = ["base5", "gym1", "gym2"].includes(set.id) ? `https://images.pokemontcg.io/${set.id}/logo.png` : `assets/sets/${set.id}.png`;
   image.alt = set.name;
   image.width = 220;
   image.height = 110;
@@ -245,7 +269,7 @@ function updateSummary() {
   const unique = set
     ? count(set)
     : sets.reduce((sum, item) => sum + count(item), 0);
-  const total = set ? set.total : 358;
+  const total = set ? set.total : sets.reduce((sum, item) => sum + item.total, 0);
   for (const node of main.querySelectorAll("[data-collected]"))
     node.textContent = unique;
   for (const node of main.querySelectorAll("[data-percent]"))
@@ -256,6 +280,22 @@ function updateSummary() {
     node.textContent = Object.entries(quantities)
       .filter(([id]) => !set || id.startsWith(set.id + "-"))
       .reduce((sum, [, value]) => sum + value, 0);
+  const overview = main.querySelector(".overview-progress");
+  if (overview) {
+    const owned = Object.entries(quantities).filter(([, copies]) => copies > 0);
+    const represented = sets.filter(item => count(item));
+    const cards = [...catalog.values()].flat().filter(card => quantities[card.id]);
+    const complete = represented.every(item => catalog.has(item.id));
+    const top = cards.reduce((best, card) => !best || quantities[card.id] > quantities[best.id] ||
+      (quantities[card.id] === quantities[best.id] && card.name.localeCompare(best.name) < 0) ? card : best, null);
+    const values = {
+      unique: owned.length, copies: owned.reduce((sum, [, copies]) => sum + copies, 0),
+      sets: represented.length, rare: complete ? cards.filter(card => card.rarity?.includes("Rare")).length : "—",
+      most: complete && top ? `${top.name} ×${quantities[top.id]}` : "—",
+    };
+    for (const node of main.querySelectorAll("[data-binder-stat]")) node.textContent = values[node.dataset.binderStat];
+    renderBinderProgress(overview);
+  }
   for (const tile of main.querySelectorAll("[data-set]")) {
     const info = sets.find((item) => item.id === tile.dataset.set);
     tile.querySelector("[data-set-count]").textContent = count(info);
@@ -265,6 +305,12 @@ function updateSummary() {
   }
 }
 function collectionControls(card, set) {
+  if (!activeBinderId && !isCollection()) {
+    const link = create("a", "back", "Choose a binder to collect cards");
+    link.href = "#binders";
+    link.onclick = () => closeDialog(document.querySelector("#card-dialog"));
+    return link;
+  }
   if (isCollection() && !collectionBinder()) {
     const summary = create("div", "global-card-ownership");
     const owners = Object.entries(library).filter(([id, binder]) => (!collectionBinderIds().length || collectionBinderIds().includes(id)) && (binder.cards[card.id] || 0) > 0);
@@ -317,28 +363,40 @@ function collectionControls(card, set) {
     summary.append(copies, separator, trigger, panel);
     return summary;
   }
+  return quantityControls(card, undefined, next => changeQuantity(card, set, next));
+}
+
+function controlQuantity(controls) {
+  const id = controls.dataset.controls;
+  return controls.hasAttribute("data-binder-id")
+    ? library[controls.dataset.binderId]?.cards[id] || 0
+    : quantity(id);
+}
+
+function quantityControls(card, binderId, setCount) {
   const controls = create("div", "collection-controls");
   controls.dataset.controls = card.id;
-  const collect = button("", "plus", "collect-button");
+  if (binderId !== undefined) controls.dataset.binderId = binderId || "";
+  const collect = button("Mark as collected", "plus", "collect-button");
   collect.dataset.collect = "";
-  collect.addEventListener("click", () =>
-    changeQuantity(card, set, quantity(card.id) ? 0 : 1),
-  );
+  collect.addEventListener("click", () => {
+    if (!controlQuantity(controls)) setCount(1);
+  });
   const stepper = create("div", "stepper");
   stepper.setAttribute("role", "group");
   stepper.setAttribute("aria-label", `${card.name} copies`);
-  const minus = iconButton(`Remove one ${card.name}`, "minus");
+  const minus = iconButton(`Remove one ${card.name}`, "minus-bold");
   minus.dataset.minus = "";
-  const plus = iconButton(`Add one ${card.name}`, "plus");
+  const plus = iconButton(`Add one ${card.name}`, "plus-bold");
   plus.dataset.plus = "";
   const number = create("span", "quantity");
   number.dataset.quantity = "";
   number.setAttribute("aria-label", "Copies owned");
   minus.addEventListener("click", () =>
-    changeQuantity(card, set, quantity(card.id) - 1),
+    setCount(controlQuantity(controls) - 1),
   );
   plus.addEventListener("click", () =>
-    changeQuantity(card, set, quantity(card.id) + 1),
+    setCount(controlQuantity(controls) + 1),
   );
   stepper.append(minus, number, plus);
   controls.append(collect, stepper);
@@ -346,18 +404,27 @@ function collectionControls(card, set) {
   return controls;
 }
 function refreshControls(controls) {
-  const q = quantity(controls.dataset.controls);
+  const q = controlQuantity(controls);
   const collect = controls.querySelector("[data-collect]");
-  collect.replaceChildren(
-    icon(q ? "check" : "plus"),
-    create("span", "", q ? "Collected" : "Collect"),
-  );
-  collect.setAttribute("aria-pressed", String(q > 0));
-  collect.disabled = busy;
-  controls.querySelector(".stepper").hidden = !q;
+  const stepper = controls.querySelector(".stepper");
+  const wasOwned = collect.hidden;
+  const focused = controls.contains(document.activeElement);
+  const disabled = busy || controls.dataset.binderId === "";
+  collect.hidden = q > 0;
+  collect.disabled = disabled || q > 0;
+  stepper.hidden = !q;
   controls.querySelector("[data-quantity]").textContent = q;
-  controls.querySelector("[data-minus]").disabled = !q || busy;
-  controls.querySelector("[data-plus]").disabled = q >= 999 || busy;
+  controls.querySelector("[data-minus]").disabled = !q || disabled;
+  controls.querySelector("[data-plus]").disabled = q >= 999 || disabled;
+  if (controls.isConnected && wasOwned !== collect.hidden) {
+    if (focused) (q ? controls.querySelector("[data-plus]") : collect).focus({ preventScroll: true });
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      (q ? stepper : collect).animate?.([
+        { opacity: .25, transform: "translateY(3px) scale(.95)" },
+        { opacity: 1, transform: "none" },
+      ], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+    }
+  }
 }
 function changeQuantity(card, set, next) {
   if (busy || !isSignedIn()) return;
@@ -502,20 +569,12 @@ function renderHome() {
   main.append(hero);
   const overview = create("section", "overview");
   overview.setAttribute("aria-label", "Collection overview");
-  overview.append(
-    stat("unique cards collected", 0, "collected"),
-    stat("total copies owned", 0, "copies"),
-    stat("vintage sets", 4),
-  );
+  for (const key of library[activeBinderId].summaryStats || defaultStats) {
+    const item = stat(statLabels[key], "—");
+    item.querySelector("strong").dataset.binderStat = key;
+    overview.append(item);
+  }
   const completion = create("div", "overview-progress");
-  const labels = create("div");
-  labels.append(
-    create("span", "", "Collection progress"),
-    stat("complete", "0%", "percent"),
-  );
-  const bar = progress(0, 358, "Total collection completion");
-  bar.dataset.summaryProgress = "";
-  completion.append(labels, bar);
   overview.append(completion);
   const heroLink = create("a", "collection-link hero-collection-link", "View all binder cards");
   heroLink.href = binderCollectionURL();
@@ -525,7 +584,7 @@ function renderHome() {
   const headingRow = create("div", "section-heading");
   const copy = create("div");
   copy.append(
-    create("p", "eyebrow", "VINTAGE POKÉMON TCG"),
+    create("p", "eyebrow", "POKÉMON TCG"),
     create("h2", "", "Browse by set"),
   );
   const searchWrap = create("div", "search-wrap");
@@ -569,14 +628,17 @@ function renderHome() {
   }
   function filter() {
     searchTerm = search.value;
+    const rank = searchMatcher(searchTerm);
+    const ordered = [];
     for (const link of grid.children) {
       const set = sets.find((item) => item.id === link.dataset.set);
-      link.hidden = !`${set.name} ${set.year}`
-        .toLowerCase()
-        .includes(searchTerm.trim().toLowerCase());
+      const relevance = rank(`${set.name} ${set.year}`);
+      link.hidden = relevance < 0;
+      ordered.push({ node: link, relevance, index: sets.indexOf(set) });
       highlight(link.querySelector("h3"), set.name, searchTerm);
       highlight(link.querySelector(".set-year"), String(set.year), searchTerm);
     }
+    orderSearchResults(grid, ordered);
     empty.hidden = [...grid.children].some((item) => !item.hidden);
   }
   search.addEventListener("input", filter);
@@ -584,10 +646,49 @@ function renderHome() {
   filter();
   updateSummary();
 }
+function renderBinderProgress(container) {
+  const goals = sets.filter(set => library[activeBinderId]?.goalSets?.includes(set.id));
+  container.replaceChildren();
+  if (goals.length) {
+    const owned = goals.reduce((sum, set) => sum + count(set), 0);
+    const total = goals.reduce((sum, set) => sum + set.total, 0);
+    const labels = create("div");
+    labels.append(create("span", "", goals.map(set => set.name).join(" · ")),
+      create("strong", "", `${owned}/${total} · ${Math.round(100 * owned / total)}%`));
+    container.append(labels, progress(owned, total, "Binder goal completion"));
+    return;
+  }
+  const categories = { Rare: 0, Uncommon: 0, Common: 0, Trainer: 0, Energy: 0 };
+  const track = create("div", "composition-track");
+  const legend = create("div", "composition-legend");
+  for (const set of sets) {
+    if (!count(set)) continue;
+    if (!catalog.has(set.id)) {
+      container.textContent = catalogRequests.has(set.id) ? "Loading card breakdown…" : "Card breakdown unavailable.";
+      return;
+    }
+    for (const card of catalog.get(set.id)) {
+      if (!quantities[card.id]) continue;
+      const category = card.supertype !== "Pokémon" ? card.supertype :
+        card.rarity?.includes("Rare") ? "Rare" : card.rarity;
+      if (category in categories) categories[category]++;
+    }
+  }
+  for (const [category, amount] of Object.entries(categories)) {
+    const segment = create("span", category.toLowerCase());
+    segment.style.flexGrow = amount;
+    track.append(segment);
+    legend.append(create("span", category.toLowerCase(), `${category} ${amount}`));
+  }
+  container.append(create("span", "", "Card breakdown"), track, legend);
+}
+
 async function populateHeroCards(art) {
   const owned = { ...quantities };
   const results = await Promise.allSettled(sets.map(loadCards));
   if (!art.isConnected) return;
+  const overview = main.querySelector(".overview-progress");
+  if (overview) updateSummary();
   const cards = results.flatMap(result => result.status === "fulfilled" ? result.value : [])
     .filter(card => owned[card.id] > 0)
     .sort((a, b) => (rarityOrder.get(b.rarity) || 0) - (rarityOrder.get(a.rarity) || 0) || a.name.localeCompare(b.name)).slice(0, 5);
@@ -661,6 +762,7 @@ async function loadCards(set) {
 async function fetchCards(set) {
   if (catalog.has(set.id)) return catalog.get(set.id);
   for (const source of [
+    ...(set.checklist ? [set.checklist] : []),
     `https://raw.githubusercontent.com/PokemonTCG/pokemon-tcg-data/master/cards/en/${set.id}.json`,
     `https://cdn.jsdelivr.net/gh/PokemonTCG/pokemon-tcg-data@master/cards/en/${set.id}.json`,
   ]) {
@@ -691,13 +793,18 @@ async function fetchCards(set) {
   }
   throw new Error("Card checklist unavailable");
 }
+function filterTypes(card) {
+  const types = cardTypes(card);
+  return card.supertype === "Trainer" || card.supertype === "Energy"
+    ? [...types, card.supertype]
+    : types;
+}
 function makeCard(card, set) {
   const tile = create("article", "card");
   tile.dataset.cardId = card.id;
   tile.dataset.setId = set.id;
-  tile.dataset.name = card.name.toLowerCase();
   tile.dataset.title = card.name;
-  tile.dataset.types = JSON.stringify(cardTypes(card));
+  tile.dataset.types = JSON.stringify(filterTypes(card));
   tile.dataset.rarity = card.rarity || "No rarity";
   tile.classList.toggle("is-collected", quantity(card.id) > 0);
   const artwork = button("", null, "card-art");
@@ -729,9 +836,6 @@ function makeCard(card, set) {
   );
   const zoom = create("span", "zoom-hint");
   zoom.append(icon("scan-search"), create("span", "", "Details"));
-  const collectedMark = create("span", "collected-mark");
-  collectedMark.append(icon("check-bold"));
-  collectedMark.setAttribute("aria-hidden", "true");
   artwork.append(image, zoom);
   const body = create("div", "card-body");
   const titleRow = create("div", "card-title-row");
@@ -744,7 +848,11 @@ function makeCard(card, set) {
   labels.append(create("h2", "", card.name), badges);
   titleRow.append(labels, nameTypes);
   const scanHeading = create("span", "scan-heading");
-  scanHeading.append(collectedMark, create("span", "card-number", "#" + card.number.padStart(3, "0")));
+  const ownedBadge = create("span", "owned-badge");
+  ownedBadge.setAttribute("aria-hidden", "true");
+  ownedBadge.append(icon("check-bold"));
+  artwork.append(ownedBadge);
+  scanHeading.append(create("span", "card-number", "#" + card.number.padStart(3, "0")));
   if (view === "list") titleRow.append(scanHeading);
   else artwork.prepend(scanHeading);
 
@@ -753,7 +861,16 @@ function makeCard(card, set) {
     openDetails(card, set, collectionControls),
   );
   const actions = create("div", "card-actions");
-  actions.append(collectionControls(card, set), detail);
+  const controls = collectionControls(card, set);
+  actions.append(controls, detail);
+  const collect = controls.querySelector("[data-collect]");
+  if (collect) {
+    const quickCollect = button("", "check-bold", "owned-badge quick-collect");
+    quickCollect.title = "Mark as collected";
+    quickCollect.setAttribute("aria-label", `Mark ${card.name} as collected`);
+    quickCollect.addEventListener("click", () => collect.click());
+    tile.append(quickCollect);
+  }
   body.append(titleRow);
   if (isCollection()) {
     const origin = create("a", "card-set-label", `${set.name} #${card.number}`);
@@ -762,17 +879,33 @@ function makeCard(card, set) {
     separator.setAttribute("aria-hidden", "true");
     badges.append(separator, origin);
   }
+  badges.append(marketValue(card));
   body.append(actions);
   tile.append(artwork, body);
-  tile.addEventListener("dblclick", (event) => {
-    if (!event.target.closest("button"))
+  function openFromCard(event) {
+    if (!event.target.closest("button, a, .collection-controls, .global-card-ownership"))
       openDetails(card, set, collectionControls);
+  }
+  tile.addEventListener("click", event => {
+    if (quantity(card.id) > 0) openFromCard(event);
+  });
+  tile.addEventListener("dblclick", event => {
+    if (!quantity(card.id)) openFromCard(event);
   });
   return tile;
 }
+function orderSearchResults(grid, items) {
+  items.sort((a, b) => a.relevance - b.relevance || a.index - b.index);
+  items.forEach(({ node }, index) => {
+    if (grid.children[index] !== node) grid.insertBefore(node, grid.children[index]);
+  });
+}
+
 function filterCards() {
   const tiles = main.querySelectorAll("[data-card-id]");
   if (!tiles.length) return;
+  const rank = searchMatcher(cardSearch);
+  const ordered = [];
   let visible = 0;
   const totals = { all: 0, owned: 0, missing: 0 };
   const typeCounts = new Map();
@@ -782,14 +915,16 @@ function filterCards() {
   for (const tile of tiles) {
     const q = quantity(tile.dataset.cardId);
     const types = JSON.parse(tile.dataset.types);
-    if (isCollection() && tile.dataset.name.includes(cardSearch.trim().toLowerCase()) && (!allCardsSets.size || allCardsSets.has(tile.dataset.setId)) && (!typeFilter.size || types.some(type => typeFilter.has(type))) && (!rarityFilter.size || rarityFilter.has(tile.dataset.rarity))) {
+    const relevance = rank(tile.dataset.title);
+    ordered.push({ node: tile, relevance, index: Number(tile.dataset.sortIndex) });
+    if (isCollection() && relevance >= 0 && (!allCardsSets.size || allCardsSets.has(tile.dataset.setId)) && (!typeFilter.size || types.some(type => typeFilter.has(type))) && (!rarityFilter.size || rarityFilter.has(tile.dataset.rarity))) {
       for (const [id, binder] of Object.entries(library))
         if ((binder.cards[tile.dataset.cardId] || 0) > (allCardsDuplicates ? 1 : 0)) binderCounts.set(id, (binderCounts.get(id) || 0) + 1);
     }
     const inCollection = isCollection();
     const scopeMatch = !inCollection || (q > 0 && (!allCardsSets.size || allCardsSets.has(tile.dataset.setId)) && (!allCardsDuplicates || q > 1));
-    const searchMatch = scopeMatch && tile.dataset.name.includes(cardSearch.trim().toLowerCase());
-    if (inCollection && q > 0 && (!allCardsDuplicates || q > 1) && tile.dataset.name.includes(cardSearch.trim().toLowerCase()) && (!typeFilter.size || types.some(type => typeFilter.has(type))) && (!rarityFilter.size || rarityFilter.has(tile.dataset.rarity)))
+    const searchMatch = scopeMatch && relevance >= 0;
+    if (inCollection && q > 0 && (!allCardsDuplicates || q > 1) && relevance >= 0 && (!typeFilter.size || types.some(type => typeFilter.has(type))) && (!rarityFilter.size || rarityFilter.has(tile.dataset.rarity)))
       setCounts.set(tile.dataset.setId, (setCounts.get(tile.dataset.setId) || 0) + 1);
     const typeMatch = !typeFilter.size || types.some(type => typeFilter.has(type));
     const rarityMatch = !rarityFilter.size || rarityFilter.has(tile.dataset.rarity);
@@ -807,6 +942,7 @@ function filterCards() {
     highlight(tile.querySelector("h2"), tile.dataset.title, cardSearch);
     if (!tile.hidden) visible++;
   }
+  orderSearchResults(tiles[0].parentElement, ordered);
   for (const control of main.querySelectorAll("[data-collection-filter]"))
     control.querySelector(".option-count").textContent = totals[control.dataset.collectionFilter];
   for (const node of main.querySelectorAll("[data-facet-value]")) {
@@ -821,10 +957,36 @@ function filterCards() {
 }
 async function renderSet(set, version, allCollected = false) {
   main.style.setProperty("--set", set.color);
-  const back = create("a", "back", "All sets");
-  back.href = "#";
-  back.prepend(icon("arrow-left"));
-  main.append(back);
+  const crumbs = create("nav", "set-breadcrumb");
+  crumbs.setAttribute("aria-label", "Breadcrumb");
+  const home = create("a", "", "Home");
+  home.href = "#";
+  const slash = create("span", "", "/");
+  slash.setAttribute("aria-hidden", "true");
+  crumbs.append(home, slash);
+  if (allCollected) {
+    const current = create("span", "", "All cards");
+    current.setAttribute("aria-current", "page");
+    crumbs.append(current);
+  } else {
+    const picker = button(set.name, null, "breadcrumb-picker");
+    picker.setAttribute("aria-label", `Switch set, current set: ${set.name}`);
+    picker.append(icon("chevron-right"));
+    const panel = create("div", "breadcrumb-sets");
+    const dropdown = attachDropdown(picker, panel);
+    for (const item of sets) {
+      const link = create("a", "breadcrumb-set", item.name);
+      link.href = "#" + item.id;
+      const image = logo(item);
+      image.alt = "";
+      link.prepend(image);
+      if (item.id === set.id) link.setAttribute("aria-current", "page");
+      link.addEventListener("click", dropdown.close);
+      panel.append(link);
+    }
+    crumbs.append(picker, panel);
+  }
+  main.append(crumbs);
   if (allCollected) {
     const intro = create("section", "collection-intro");
     const heading = create("h1", "", "All cards");
@@ -992,7 +1154,7 @@ async function renderSet(set, version, allCollected = false) {
     typeMount.replaceChildren(
       multiFilter(
         "Type",
-        [...new Set(cards.flatMap(cardTypes))].sort(),
+        [...new Set(cards.flatMap(filterTypes))].sort(),
         typeFilter,
         "type",
         filterCards,
@@ -1015,6 +1177,10 @@ async function renderSet(set, version, allCollected = false) {
     const collectionCards = allCollected ? cards.filter(card => Object.values(library).some(binder => (binder.cards[card.id] || 0) > 0)) : cards;
     const byId = new Map(collectionCards.map(card => [card.id, card]));
     grid.replaceChildren(...collectionCards.map(card => makeCard(card, allCollected ? sets.find(item => card.id.startsWith(item.id + "-")) : set)));
+    function rememberOrder() {
+      Array.from(grid.children).forEach((tile, index) => { tile.dataset.sortIndex = index; });
+    }
+    rememberOrder();
     function sortCards() {
       const compare = (a, b) => {
         const x = byId.get(a.dataset.cardId), y = byId.get(b.dataset.cardId);
@@ -1027,10 +1193,11 @@ async function renderSet(set, version, allCollected = false) {
         return alpha();
       };
       grid.append(...[...grid.children].sort(compare));
+      rememberOrder();
     }
     if (allCollected) {
       sortCards();
-      sortControl.addEventListener("change", () => { allCardsSort = sortControl.value; sortCards(); });
+      sortControl.addEventListener("change", () => { allCardsSort = sortControl.value; sortCards(); filterCards(); });
     }
     filterCards();
     revealChecklist(grid);
@@ -1053,6 +1220,12 @@ function render(focus = false) {
   void main.offsetWidth;
   main.classList.add("page-enter");
   updateProfile();
+  const showChooser = (!activeBinderId && !set && !isCollection()) || location.hash === "#binders";
+  const activePage = isCollection() ? "#collection" : showChooser ? "#binders" : "";
+  for (const link of document.querySelectorAll(".primary-nav a")) {
+    if (isSignedIn() && link.hash === activePage) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
   if (!isSignedIn()) {
     openSignIn();
     return;
@@ -1063,7 +1236,7 @@ function render(focus = false) {
     ({ name, cards: quantities } = localBinder(library[scopedBinder]));
     updateProfile();
   }
-  if ((!activeBinderId && !isCollection()) || location.hash === "#binders") renderChooser();
+  if (showChooser) renderChooser();
   else if (isCollection()) {
     activeFilter = "all";
     renderSet({ name: "All my cards", color: "#6355e8" }, version, true);
@@ -1089,13 +1262,15 @@ function updateAccount(user) {
     user?.displayName?.trim() || user?.email?.split("@")[0] || "Account";
   const avatar = document.querySelector("#account");
   avatar.textContent = display[0].toUpperCase();
-  avatar.title = display;
   avatar.setAttribute("aria-label", `Account options for ${display}`);
   const details = document.querySelector("#account-details");
   details.replaceChildren(create("strong", "", display));
   if (user?.email) details.append(create("span", "", user.email));
 }
 
+const closeProfile = document.querySelector("#close-profile");
+closeProfile.append(icon("x"));
+closeProfile.addEventListener("click", () => closeDialog(profileDialog));
 const moreTrigger = document.querySelector("#binder-more");
 moreTrigger.append(icon("ellipsis"));
 const binderMoreDropdown = attachDropdown(
@@ -1113,12 +1288,67 @@ function openNewBinder() {
   if (busy) return;
   document.querySelector("#new-binder-dialog").showModal();
 }
+function settingHelp(id, label, description) {
+  const help = button("", null, "setting-help");
+  help.textContent = "i";
+  help.setAttribute("aria-label", label);
+  help.setAttribute("aria-describedby", id);
+  const tip = create("span", "setting-tip", description);
+  tip.id = id;
+  tip.setAttribute("role", "tooltip");
+  help.onclick = () => help.focus();
+  help.onkeydown = event => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      event.preventDefault();
+      help.classList.add("dismissed");
+    }
+  };
+  help.onpointerenter = help.onfocus = () => help.classList.remove("dismissed");
+  return [help, tip];
+}
 function openManageBinder(id = activeBinderId) {
   binderDropdown.close();
   binderMoreDropdown.close();
   if (typeof id !== "string") id = activeBinderId;
   if (!isSignedIn() || !library[id] || busy) return;
   managingId = id;
+  const goals = document.querySelector("#binder-goals");
+  const goalsLegend = create("legend", "", "Set completion goal ");
+  goalsLegend.append(create("span", "legend-note", "(optional)"),
+    ...settingHelp("goal-help", "About set completion goals", "Track progress toward completing these sets on your binder’s home page. Leave all sets unchecked to see a breakdown of your cards instead."));
+  goals.replaceChildren(goalsLegend);
+  for (const set of sets) {
+    const label = create("label");
+    const check = create("input");
+    check.type = "checkbox";
+    check.value = set.id;
+    check.checked = library[id].goalSets?.includes(set.id);
+    label.append(check, set.name);
+    goals.append(label);
+  }
+  const stats = document.querySelector("#binder-stats");
+  const statsLegend = create("legend", "", "Summary stats ");
+  statsLegend.append(create("span", "legend-note", "· choose three"),
+    ...settingHelp("stats-help", "About summary stats", "Choose the three stats shown at the top of this binder’s home page. Uncheck one to make room for another."));
+  stats.replaceChildren(statsLegend);
+  const submit = profileDialog.querySelector("[type=submit]");
+  function checkSelection() {
+    const selected = stats.querySelectorAll("input:checked").length;
+    for (const input of stats.querySelectorAll("input")) input.disabled = !input.checked && selected === 3;
+    submit.disabled = selected !== 3;
+  }
+  for (const [key, text] of Object.entries(statLabels)) {
+    const label = create("label");
+    const input = create("input");
+    input.type = "checkbox";
+    input.value = key;
+    input.checked = (library[id].summaryStats || defaultStats).includes(key);
+    input.onchange = checkSelection;
+    label.append(input, text);
+    stats.append(label);
+  }
+  checkSelection();
   username.value = library[id].name;
   username.setCustomValidity("");
   for (const input of document.querySelectorAll(
@@ -1129,27 +1359,17 @@ function openManageBinder(id = activeBinderId) {
 }
 function updateProfile() {
   const current = library[activeBinderId];
+  catalogSearch.setAvailable(isSignedIn() && !busy);
   profile.hidden = true;
   binderTrigger.hidden = !isSignedIn();
-  binderTrigger.replaceChildren(
-    icon(current?.icon || "layers"),
-    create("span", "", current?.name || "Binders"),
-    icon("chevron-right"),
-  );
-  binderTrigger.setAttribute("aria-label", "Switch binder");
-  binderTrigger.style.setProperty(
-    "--binder-color",
-    current?.color || binderColors[0],
-  );
+  binderTrigger.replaceChildren(icon(current?.icon || "book-open"));
+  binderTrigger.setAttribute("aria-label", current ? `Switch binder (current: ${current.name})` : "Switch binder");
   binderPanel.replaceChildren(create("p", "dropdown-heading", "YOUR BINDERS"));
   for (const [id, binder] of Object.entries(library)) {
     const group = create("div", "binder-switch-group");
     const row = button(binder.name, binder.icon, "binder-switch-row");
     row.style.setProperty("--binder-color", binder.color);
-    if (id === activeBinderId) {
-      row.append(icon("check"));
-      row.setAttribute("aria-current", "true");
-    }
+    if (id === activeBinderId) row.setAttribute("aria-current", "true");
     row.addEventListener("click", () => {
       binderDropdown.close();
       chooseBinder(id);
@@ -1166,9 +1386,7 @@ function updateProfile() {
     binderDropdown.close();
     navigateToBinders();
   });
-  const add = button("Create binder", "plus");
-  add.addEventListener("click", openNewBinder);
-  actions.append(all, add);
+  actions.append(all);
   binderPanel.append(actions);
 }
 profile.addEventListener("click", openManageBinder);
@@ -1190,23 +1408,26 @@ document
     const id = managingId;
     const change = {
       name: entered,
+      summaryStats: [...document.querySelectorAll("#binder-stats input:checked")].map(input => input.value),
+      goalSets: [...document.querySelectorAll("#binder-goals input:checked")].map(input => input.value),
       color: document.querySelector('input[name="edit-binder-color"]:checked')
         .value,
     };
-    const submit = event.submitter;
-    submit.disabled = true;
+    if (change.summaryStats.length !== 3) return;
+    const owner = accountId;
+    closeDialog(profileDialog);
     try {
       await syncChange(id, change);
+      if (owner !== accountId || !library[id]) return;
       library[id] = { ...library[id], ...change };
       if (id === activeBinderId) name = entered;
       announcement.textContent = "Binder updated.";
       updateProfile();
-      closeDialog(profileDialog);
       if (!main.querySelector(".cards")) render();
-    } catch {
-      notify("Couldn’t update this binder. Please try again.");
-    } finally {
-      submit.disabled = false;
+    } catch (error) {
+      if (owner === accountId) notify(error.code === "permission-denied"
+        ? "Binder settings couldn’t save. The Firestore rules must allow binder goals and summary stats."
+        : "Binder settings couldn’t save. Check your connection and try again.");
     }
   });
 function navigateToBinders() {
@@ -1231,6 +1452,7 @@ function applyLibrary(data) {
   library = Object.fromEntries(
     Object.entries(data).map(([id, binder]) => [id, localBinder(binder)]),
   );
+  catalogSearch.refresh();
   if (!activeBinderId && accountId && location.hash !== "#binders") {
     try {
       const last = localStorage.getItem(`pokebinder.active.${accountId}`);
@@ -1240,7 +1462,10 @@ function applyLibrary(data) {
   if (activeBinderId && library[activeBinderId]) {
     ({ name, cards: quantities } = library[activeBinderId]);
     updateProfile();
-    if (main.querySelector(".cards")) {
+    if (isCollection() && main.querySelector(".cards") && Object.values(library).some(binder =>
+      Object.entries(binder.cards).some(([id, copies]) => copies > 0 && !main.querySelector(`[data-card-id="${id}"]`)))) {
+      render();
+    } else if (main.querySelector(".cards")) {
       for (const controls of document.querySelectorAll("[data-controls]"))
         refreshControls(controls);
       for (const tile of main.querySelectorAll("[data-card-id]"))
@@ -1305,6 +1530,19 @@ document
 document
   .querySelector("#binder-name")
   .addEventListener("input", (event) => event.target.setCustomValidity(""));
+const catalogSearch = setupCatalogSearch({
+  logo,
+  sets, loadCards, catalog,
+  getBinders: () => library,
+  currentBinder: () => activeBinderId,
+  openCard: (card, set) => openDetails(card, set, collectionControls),
+  refreshControls,
+  searchControls: (card, binderId) => quantityControls(card, binderId || "", next => {
+    if (!library[binderId] || busy) return;
+    syncChange(binderId, { cards: { [card.id]: next } }).catch(() =>
+      notify("Couldn’t update the card quantity. Check your connection and try again."));
+  }),
+});
 updateProfile();
 render();
 connectAccount({
@@ -1330,6 +1568,7 @@ connectAccount({
   notify,
   setBusy(value) {
     busy = value;
+    catalogSearch.setAvailable(isSignedIn() && !busy);
     main.inert = value;
     profile.disabled = value;
     document.querySelector("#binders").disabled = value;
