@@ -26,6 +26,28 @@ async function load() {
   }
 }
 
+export async function updateOwnedValue(node, collections, setId) {
+  snapshot ??= load();
+  const data = await snapshot;
+  let cents = 0;
+  let priced = 0;
+  let missing = 0;
+  for (const cards of collections) {
+    for (const [id, copies] of Object.entries(cards)) {
+      if (copies <= 0 || (setId && !id.startsWith(setId + "-"))) continue;
+      const price = data?.cards[id]?.[0];
+      if (Number.isFinite(price)) {
+        cents += Math.round(price * 100) * copies;
+        priced += copies;
+      } else {
+        missing += copies;
+      }
+    }
+  }
+  node.textContent = missing && !priced ? "Unavailable" : usd.format(cents / 100);
+  node.title = missing ? `Excludes ${missing} unpriced copies.` : "Includes all owned copies.";
+}
+
 export function marketValue(card, detailed = false) {
   const node = create("span", detailed ? "market-detail" : "market-value rarity");
   if (detailed) node.textContent = "Loading…";
