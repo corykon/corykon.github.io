@@ -29,7 +29,7 @@ export const binderColors = [
 export const binderIcons = ["book-open", "layers", "sparkles", "grid-2x2"];
 export const statLabels = {
   unique: "Unique cards", copies: "Total cards", sets: "Sets represented",
-  rare: "Rare cards collected", most: "Most-owned card",
+  value: "Estimated value", rare: "Rare cards collected", most: "Most-owned card",
 };
 export const defaultStats = ["unique", "copies", "sets"];
 export function localBinder(saved = {}) {

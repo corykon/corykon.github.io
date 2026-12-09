@@ -101,8 +101,11 @@ export function rarityBadge(rarity = "No rarity") {
     rarity.includes("Holo") ? "rarity-symbol holo" : "rarity-symbol",
     symbol,
   );
-  if (rarity === "Common" || rarity === "Uncommon")
+  if (rarity === "Common" || rarity === "Uncommon") {
     mark.classList.add("rarity-basic");
+    mark.classList.toggle("rarity-diamond", rarity === "Uncommon");
+    mark.replaceChildren(create("span", "", symbol));
+  }
   mark.setAttribute("aria-hidden", "true");
   badge.append(mark, create("span", "", rarity));
   return badge;

@@ -1,4 +1,4 @@
-import { marketValue } from "./market.js";
+import { marketValue, updateOwnedValue } from "./market.js";
 import { setupCatalogSearch } from "./search.js";
 import {
   connectAccount,
@@ -294,8 +294,16 @@ function updateSummary() {
       sets: represented.length, rare: complete ? cards.filter(card => card.rarity?.includes("Rare")).length : "—",
       most: complete && top ? `${top.name} ×${quantities[top.id]}` : "—",
     };
-    for (const node of main.querySelectorAll("[data-binder-stat]")) node.textContent = values[node.dataset.binderStat];
+    for (const node of main.querySelectorAll("[data-binder-stat]")) if (node.dataset.binderStat !== "value") node.textContent = values[node.dataset.binderStat];
     renderBinderProgress(overview);
+  }
+  const value = main.querySelector('[data-owned-value], [data-binder-stat="value"]');
+  if (value) {
+    const selected = collectionBinderIds();
+    const collections = isCollection()
+      ? Object.entries(library).filter(([id]) => !selected.length || selected.includes(id)).map(([, binder]) => binder.cards)
+      : [quantities];
+    updateOwnedValue(value, collections, set?.id);
   }
   for (const tile of main.querySelectorAll("[data-set]")) {
     const info = sets.find((item) => item.id === tile.dataset.set);
@@ -1001,11 +1009,16 @@ async function renderSet(set, version, allCollected = false) {
     crumbs.append(picker, panel);
   }
   main.append(crumbs);
+  const amount = create("span", "", "—");
+  amount.dataset.ownedValue = "";
   if (allCollected) {
+    const estimate = create("p", "owned-value", "Estimated value · ");
+    estimate.append(amount);
     const intro = create("section", "collection-intro");
     const heading = create("h1", "", "All cards");
     heading.tabIndex = -1;
     intro.append(heading, create("p", "muted", collectionBinder() ? `Your collection in the “${library[collectionBinder()]?.name || "Selected"}” binder.` : collectionBinderIds().length ? `Your collection across ${collectionBinderIds().length} selected binders.` : "Your collected cards from all binders."));
+    intro.append(estimate);
     main.append(intro);
   } else {
   const hero = create("section", "set-hero");
@@ -1015,8 +1028,17 @@ async function renderSet(set, version, allCollected = false) {
   const title = create("h1", "", set.name);
   title.tabIndex = -1;
   const setMeta = create("div", "set-heading-meta");
-  setMeta.append(create("span", "eyebrow", "THE ORIGINAL ERA"), create("span", "set-release muted", `Released ${set.release}`));
-  copy.append(setMeta, title);
+  setMeta.append(create("span", "eyebrow", "THE ORIGINAL ERA"));
+  const titleRow = create("div", "set-title-row");
+  const valueBadge = create("div", "set-value-badge");
+  const valueLabel = create("span", "set-value-label", "Est collection value");
+  const [infoButton, valueTip] = settingHelp("set-value-help", "About estimated collection value",
+    "Based on the TCG player market value of all cards you own in this set.");
+  infoButton.replaceChildren(icon("info"));
+  valueLabel.append(infoButton, valueTip);
+  valueBadge.append(amount, valueLabel);
+  titleRow.append(title, valueBadge);
+  copy.append(setMeta, titleRow);
   const summary = create("div", "set-summary");
   const nums = create("div");
   const unique = create("strong", "", "0");
@@ -1037,7 +1059,8 @@ async function renderSet(set, version, allCollected = false) {
   const overview = create("section", "set-description");
   overview.append(
     create("h2", "", "About this set"),
-    create("p", "muted", set.history),
+    create("p", "", set.history),
+    create("p", "set-release", `Released ${set.release}`),
   );
   hero.append(overview);
   }

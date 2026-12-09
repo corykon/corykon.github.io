@@ -158,20 +158,21 @@
       <form id="profile-form">
         <div class="manage-binder-heading">
           <h1 id="profile-title">Manage binder</h1>
-          <button id="close-profile" class="icon-button" type="button" aria-label="Close manage binder"></button>
+          <button autofocus id="close-profile" class="icon-button" type="button" aria-label="Close manage binder"></button>
         </div>
         <div class="manage-binder-body">
-          <label for="username">Binder name</label>
-          <input
-            aria-describedby="binder-name-help"
-            id="username"
-            name="username"
-            autofocus
-            required
-            maxlength="30"
-            autocomplete="off"
-          />
-          <p id="binder-name-help">Give this collection a name you’ll recognize.</p>
+          <div class="binder-name-field">
+            <label for="username">Binder name</label>
+            <input
+              aria-describedby="binder-name-help"
+              id="username"
+              name="username"
+              required
+              maxlength="30"
+              autocomplete="off"
+            />
+            <p id="binder-name-help">Give this collection a name you’ll recognize.</p>
+          </div>
           <fieldset class="binder-colors">
             <legend>Color</legend>
             <div id="edit-binder-colors"></div>

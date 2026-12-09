@@ -17,7 +17,7 @@ service cloud.firestore {
             request.resource.data.summaryStats is list
             && request.resource.data.summaryStats.size() == 3
             && request.resource.data.summaryStats.toSet().size() == 3
-            && request.resource.data.summaryStats.hasOnly(['unique', 'copies', 'sets', 'rare', 'most'])
+            && request.resource.data.summaryStats.hasOnly(['unique', 'copies', 'sets', 'rare', 'most', 'value'])
           ))
           && request.resource.data.get('goalSets', []) is list
           && request.resource.data.get('goalSets', []).size() <= 8
